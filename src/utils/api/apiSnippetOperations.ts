@@ -1,7 +1,7 @@
 import axios, {AxiosInstance} from "axios";
 import autoBind from "auto-bind";
 import {SnippetOperations} from "../snippetOperations.ts";
-import {CreateSnippet, PaginatedSnippets, Snippet, UpdateSnippet} from "../snippet.ts";
+import {ComplianceEnum, CreateSnippet, PaginatedSnippets, Snippet, UpdateSnippet} from "../snippet.ts";
 import {PaginatedUsers} from "../users.ts";
 import {paginationParams} from "../pagination.ts";
 import {TestCase} from "../../types/TestCase.ts";
@@ -22,6 +22,8 @@ type SnippetResponse = {
     version: string;
     author: string;
     owned: boolean;
+    // Si cumple las reglas de linteo de su dueño. Snippets lo calcula al crear, al editar y al cambiar las reglas
+    compliance: ComplianceEnum;
 }
 
 // Lo que devuelve GET /snippets/{id} y PUT /snippets/{id}: lo mismo, más el contenido
@@ -55,7 +57,6 @@ type ApiErrorBody = {
 export class ApiSnippetOperations implements SnippetOperations {
     private readonly http: AxiosInstance
 
-    // El autor y si soy el dueño vienen de la API. El estado del linteo todavía no, así que queda pendiente.
     // La extensión sale de /languages, que se pide una sola vez por sesión
     private languages?: Promise<FileType[]>
 
@@ -78,7 +79,7 @@ export class ApiSnippetOperations implements SnippetOperations {
         try {
             const {data} = await this.http.post<SnippetResponse>("/snippets", {name, description, language, version, content})
             // La API no devuelve todo lo que la UI muestra: el contenido y la extensión salen de lo que mandamos
-            return {...createSnippet, ...data, compliance: "pending"}
+            return {...createSnippet, ...data}
         } catch (error) {
             throw toError(error)
         }
@@ -134,7 +135,7 @@ export class ApiSnippetOperations implements SnippetOperations {
     private async toSnippet(snippet: SnippetResponse, content: string): Promise<Snippet> {
         this.languages ??= this.getFileTypes()
         const extension = (await this.languages.catch(() => [])).find(f => f.language === snippet.language)?.extension ?? ""
-        return {...snippet, content, extension, compliance: "pending"}
+        return {...snippet, content, extension}
     }
 
     async getUserFriends(name: string = "", page: number = 0, pageSize: number = 10): Promise<PaginatedUsers> {
