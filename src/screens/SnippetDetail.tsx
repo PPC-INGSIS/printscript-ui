@@ -11,7 +11,7 @@ import {
 } from "../utils/queries.tsx";
 import {useFormatSnippet, useGetSnippetById, useShareSnippet} from "../utils/queries.tsx";
 import {Bòx} from "../components/snippet-table/SnippetBox.tsx";
-import {BugReport, DeleteOutline, Download, FormatAlignLeft, Share} from "@mui/icons-material";
+import {BugReport, DeleteOutline, FormatAlignLeft, Share} from "@mui/icons-material";
 import {ShareSnippetModal} from "../components/snippet-detail/ShareSnippetModal.tsx";
 import {TestSnippetModal} from "../components/snippet-test/TestSnippetModal.tsx";
 import {Snippet} from "../utils/snippet.ts";
@@ -22,6 +22,7 @@ import {DeleteConfirmationModal} from "../components/snippet-detail/DeleteConfir
 import {useSnackbarContext} from "../contexts/snackbarContext.tsx";
 import {CodeWindow, darkContained, darkOutlined} from "../components/snippet-detail/CodeWindow.tsx";
 import {compliance} from "../utils/compliance.ts";
+import {DownloadMenu} from "../components/snippet-detail/DownloadMenu.tsx";
 import {fonts, syntax} from "../theme.ts";
 
 type SnippetDetailProps = {
@@ -31,17 +32,6 @@ type SnippetDetailProps = {
 
 // El id del lenguaje viene en minúscula ("printscript"); para mostrarlo, con su nombre
 const languageName = (language: string) => language === "printscript" ? "PrintScript" : language
-
-const DownloadButton = ({snippet}: { snippet: Snippet }) => {
-  const file = new Blob([snippet.content], {type: 'text/plain'});
-
-  return (
-      <Button component="a" download={`${snippet.name}.${snippet.extension}`} target="_blank" rel="noreferrer"
-              href={URL.createObjectURL(file)} startIcon={<Download/>} color="inherit">
-        Descargar
-      </Button>
-  )
-}
 
 // Lenguaje, versión y si cumple las reglas: lo que hace falta saber antes de tocar el código
 const SnippetFacts = ({snippet}: { snippet: Snippet }) => {
@@ -218,7 +208,7 @@ export const SnippetDetail = (props: SnippetDetailProps) => {
                 <Button startIcon={<BugReport/>} color="inherit" onClick={() => setTestModalOpened(true)}>
                   Tests
                 </Button>
-                <DownloadButton snippet={snippet}/>
+                <DownloadMenu snippet={snippet}/>
                 {owned && (
                   <Button startIcon={<DeleteOutline/>} color="error" sx={{ml: 'auto'}}
                           onClick={() => setDeleteConfirmationModalOpen(true)}>

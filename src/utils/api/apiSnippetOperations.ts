@@ -192,6 +192,15 @@ export class ApiSnippetOperations implements SnippetOperations {
         }
     }
 
+    async getOriginalContent(snippetId: string): Promise<string> {
+        try {
+            const {data} = await this.http.get<{ content: string }>(`/snippets/${encodeURIComponent(snippetId)}/original`)
+            return data.content
+        } catch (error) {
+            throw toError(error)
+        }
+    }
+
     // Sin id es un test nuevo (POST); con id, uno guardado que se edita (PUT)
     async postTestCase(snippetId: string, testCase: Partial<TestCase>): Promise<TestCase> {
         const {id, name, input, output} = testCase

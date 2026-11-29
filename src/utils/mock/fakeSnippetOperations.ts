@@ -79,6 +79,13 @@ export class FakeSnippetOperations implements SnippetOperations {
     })
   }
 
+  // El fake no formatea al guardar: el original es lo mismo que el contenido
+  getOriginalContent(snippetId: string): Promise<string> {
+    return new Promise(resolve => {
+      setTimeout(() => resolve(this.fakeStore.getSnippetById(snippetId)?.content ?? ""), DELAY)
+    })
+  }
+
   getTestCases(): Promise<TestCase[]> {
     return new Promise(resolve => {
       setTimeout(() => resolve(this.fakeStore.getTestCases()), DELAY)
