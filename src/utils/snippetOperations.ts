@@ -24,7 +24,8 @@ export interface SnippetOperations {
 
   getTestCases(snippetId: string): Promise<TestCase[]>
 
-  formatSnippet(snippet: string): Promise<string>
+  // El id hace falta: la API formatea con la versión del snippet y las reglas de su dueño
+  formatSnippet(snippetId: string, content: string): Promise<string>
 
   postTestCase(snippetId: string, testCase: Partial<TestCase>): Promise<TestCase>
 

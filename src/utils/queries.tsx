@@ -2,7 +2,6 @@ import {useMutation, UseMutationResult, useQuery} from 'react-query';
 import {CreateSnippet, PaginatedSnippets, Snippet, UpdateSnippet} from './snippet.ts';
 import {SnippetOperations} from "./snippetOperations.ts";
 import {PaginatedUsers} from "./users.ts";
-import {FakeSnippetOperations} from "./mock/fakeSnippetOperations.ts";
 import {ApiSnippetOperations} from "./api/apiSnippetOperations.ts";
 import {TestCase} from "../types/TestCase.ts";
 import {FileType} from "../types/FileType.ts";
@@ -14,9 +13,9 @@ import {useMemo} from "react";
 export const useSnippetsOperations = () => {
   const {getAccessTokenSilently} = useAuth0()
 
-  // Una sola instancia mientras no cambie la función del token (y con ella, un solo store falso)
+  // Una sola instancia mientras no cambie la función del token
   return useMemo<SnippetOperations>(
-      () => new ApiSnippetOperations(() => getAccessTokenSilently(), new FakeSnippetOperations()),
+      () => new ApiSnippetOperations(() => getAccessTokenSilently()),
       [getAccessTokenSilently]
   )
 }
@@ -148,8 +147,8 @@ export const useModifyLintingRules = ({onSuccess}: {onSuccess: () => void}) => {
 export const useFormatSnippet = () => {
   const snippetOperations = useSnippetsOperations()
 
-  return useMutation<string, Error, string>(
-      snippetContent => snippetOperations.formatSnippet(snippetContent)
+  return useMutation<string, Error, { snippetId: string, content: string }>(
+      ({snippetId, content}) => snippetOperations.formatSnippet(snippetId, content)
   );
 }
 

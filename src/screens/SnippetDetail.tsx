@@ -131,7 +131,11 @@ export const SnippetDetail = (props: SnippetDetailProps) => {
               <DownloadButton snippet={snippet}/>
               {owned && (<>
                 <Tooltip title={"Formatear"}>
-                  <IconButton onClick={() => formatSnippet(code)} disabled={isFormatLoading}>
+                  <IconButton onClick={() => formatSnippet(
+                      {snippetId: id, content: code},
+                      // Un código que el lenguaje no puede analizar no se formatea: se muestra el motivo
+                      {onError: (error) => createSnackbar('error', error.message)},
+                  )} disabled={isFormatLoading}>
                     <ReadMoreIcon />
                   </IconButton>
                 </Tooltip>

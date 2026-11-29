@@ -60,11 +60,8 @@ export class ApiSnippetOperations implements SnippetOperations {
     // La extensión sale de /languages, que se pide una sola vez por sesión
     private languages?: Promise<FileType[]>
 
-    constructor(
-        getAccessToken: () => Promise<string>,
-        // Lo que todavía no existe en la API sigue con los datos falsos: cada ticket mueve una operación acá
-        private readonly fallback: SnippetOperations,
-    ) {
+    // Ya no hay operaciones que caigan en los datos falsos: todas van a la API
+    constructor(getAccessToken: () => Promise<string>) {
         this.http = axios.create({baseURL: API_URL})
         // Cada pedido lleva el token de Auth0: sin él, Snippets responde 401
         this.http.interceptors.request.use(async (config) => {
@@ -181,8 +178,18 @@ export class ApiSnippetOperations implements SnippetOperations {
         }
     }
 
-    formatSnippet(snippet: string): Promise<string> {
-        return this.fallback.formatSnippet(snippet)
+    // Formatea lo que está en el editor, aunque no esté guardado, y no guarda nada: para eso está Guardar.
+    // Usa la versión del snippet y las reglas de formateo de su dueño
+    async formatSnippet(snippetId: string, content: string): Promise<string> {
+        try {
+            const {data} = await this.http.post<{ content: string }>(
+                `/snippets/${encodeURIComponent(snippetId)}/format`,
+                {content},
+            )
+            return data.content
+        } catch (error) {
+            throw toError(error)
+        }
     }
 
     // Sin id es un test nuevo (POST); con id, uno guardado que se edita (PUT)
