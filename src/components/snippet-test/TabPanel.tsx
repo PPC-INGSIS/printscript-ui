@@ -6,6 +6,7 @@ import {CheckCircleOutline, DeleteOutline, ErrorOutline, PlayArrowRounded} from 
 import {TestCaseResult, useTestSnippet} from "../../utils/queries.tsx";
 import {useSnackbarContext} from "../../contexts/snackbarContext.tsx";
 import {fonts} from "../../theme.ts";
+import {statusOf} from "./TestStatus.tsx";
 
 type TabPanelProps = {
     snippetId: string;
@@ -72,7 +73,8 @@ export const TabPanel = ({snippetId, value, index, test: initialTest, setTestCas
                         </Button>
                     </Box>
 
-                    {result && <TestResult result={result}/>}
+                    {/* Lo que se acaba de correr a mano manda: es del formulario tal como está ahora */}
+                    {result ? <TestResult result={result}/> : initialTest && <SavedResult test={initialTest}/>}
                 </Box>
             )}
         </div>
@@ -166,6 +168,45 @@ const TestResult = ({result}: { result: TestCaseResult }) => {
             )}
         </Box>
     )
+}
+
+// Cuándo corrió, en la hora de quien mira
+const ranAtText = (iso: string) =>
+    new Date(iso).toLocaleString('es-AR', {dateStyle: 'short', timeStyle: 'short'})
+
+/**
+ * El resultado de la corrida en segundo plano (US 16): los tests corren solos al guardar el snippet.
+ *
+ * Compara con la salida esperada **guardada**, no con la del formulario: la corrida fue con el test
+ * guardado. Si el usuario está editando el test, "Correr test" es lo que prueba lo que escribió.
+ */
+const SavedResult = ({test}: { test: TestCase }) => {
+    switch (statusOf(test)) {
+        case 'running':
+            return (
+                <Typography variant="body2" color="text.secondary" role="status">
+                    Se está corriendo con el código guardado. El resultado aparece acá solo.
+                </Typography>
+            )
+        case 'never-ran':
+            return (
+                <Typography variant="body2" color="text.secondary">
+                    Todavía no corrió. Corre solo cada vez que guardás el snippet; para probarlo ya, tocá Correr test.
+                </Typography>
+            )
+        default: {
+            const saved = test.result
+            if (!saved) return null
+            return (
+                <Box display="flex" flexDirection="column" gap={1}>
+                    <Typography variant="body2" color="text.secondary">
+                        Última corrida automática, {ranAtText(saved.ranAt)}, con el test guardado:
+                    </Typography>
+                    <TestResult result={{...saved, expected: test.output ?? []}}/>
+                </Box>
+            )
+        }
+    }
 }
 
 const Missing = () => <Box component="span" color="text.disabled">sin línea</Box>

@@ -8,6 +8,7 @@ import {queryClient} from "../../App.tsx";
 import {TestCase} from "../../types/TestCase.ts";
 import {useSnackbarContext} from "../../contexts/snackbarContext.tsx";
 import {fonts} from "../../theme.ts";
+import {testsSummary, TestStatusIcon} from "./TestStatus.tsx";
 
 type TestSnippetModalProps = {
     snippetId: string
@@ -61,6 +62,10 @@ export const TestSnippetModal = ({snippetId, snippetName, open, onClose}: TestSn
                     {" "}con su input y compara lo que imprime con la salida esperada.
                 </Typography>
             </Box>
+            {/* Lo que dejó la corrida en segundo plano: los tests corren solos cada vez que se guarda el snippet */}
+            {testCases && testCases.length > 0 && (
+                <Typography variant="body2" fontWeight={500} role="status">{testsSummary(testCases)}</Typography>
+            )}
             <Divider/>
 
             {isLoading ? (
@@ -79,7 +84,13 @@ export const TestSnippetModal = ({snippetId, snippetName, open, onClose}: TestSn
                                 sx={{maxHeight: 320, borderRight: 1, borderColor: 'divider'}}
                             >
                                 {testCases?.map((testCase, index) => (
-                                    <Tab key={testCase.id} label={testCase.name}
+                                    <Tab key={testCase.id}
+                                         label={
+                                             <Box component="span" display="flex" alignItems="center" gap={1} minWidth={0}>
+                                                 <TestStatusIcon test={testCase}/>
+                                                 <span>{testCase.name}</span>
+                                             </Box>
+                                         }
                                          id={`vertical-tab-${index}`} aria-controls={`vertical-tabpanel-${index}`}
                                          sx={{
                                              alignItems: 'flex-start',
