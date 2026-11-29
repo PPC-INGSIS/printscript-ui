@@ -43,7 +43,7 @@ export const parseServerMessage = (data: unknown): ServerMessage | undefined => 
             case "finished":
                 return {type: "finished", error: message.error ?? null}
             case "rejected":
-                return {type: "rejected", detail: String(message.detail ?? "The execution was rejected")}
+                return {type: "rejected", detail: String(message.detail ?? "Se rechazó la ejecución")}
             default:
                 return undefined
         }

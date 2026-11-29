@@ -7,7 +7,7 @@ const RulesScreen = () => {
     return (
         <Box display={"flex"} flexDirection={"column"}>
             <Typography variant={"h3"}>
-                Rules
+                Reglas
             </Typography>
           <LintingRulesList />
           <FormattingRulesList/>

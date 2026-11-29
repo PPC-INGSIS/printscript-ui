@@ -42,15 +42,15 @@ export const SnippetExecution = ({snippetId, unsavedChanges}: SnippetExecutionPr
   return (
       <Box display="flex" flexDirection="column" gap={1}>
         <Box display="flex" alignItems="center" justifyContent="space-between">
-          <Typography fontWeight={600}>Console</Typography>
+          <Typography fontWeight={600}>Consola</Typography>
           {active ? (
-              <Button onClick={stop} color="error" startIcon={<StopRounded/>}>Stop</Button>
+              <Button onClick={stop} color="error" startIcon={<StopRounded/>}>Detener</Button>
           ) : (
-              <Tooltip title={unsavedChanges ? "Save your changes to run them: Run uses the saved code" : ""}>
+              <Tooltip title={unsavedChanges ? "Guardá los cambios para ejecutarlos: Ejecutar usa el código guardado" : ""}>
                 {/* El span deja mostrar el tooltip aunque el botón esté deshabilitado */}
                 <span>
                   <Button onClick={run} disabled={unsavedChanges} variant="contained" startIcon={<PlayArrowRounded/>}>
-                    Run
+                    Ejecutar
                   </Button>
                 </span>
               </Tooltip>
@@ -77,7 +77,7 @@ export const SnippetExecution = ({snippetId, unsavedChanges}: SnippetExecutionPr
         >
           {lines.length === 0 ? (
               <Box component="span" sx={{color: syntax.comment}}>
-                {status === "connecting" ? "Starting…" : "Press Run to execute the saved code. If it reads an input, you type it below."}
+                {status === "connecting" ? "Arrancando…" : "Tocá Ejecutar para correr el código guardado. Si lee un input, lo escribís abajo."}
               </Box>
           ) : lines.map((line, index) => <ConsoleRow key={index} line={line}/>)}
         </Box>
@@ -88,7 +88,7 @@ export const SnippetExecution = ({snippetId, unsavedChanges}: SnippetExecutionPr
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             disabled={!waitingInput}
-            placeholder={waitingInput ? "The snippet is waiting for an input. Press Enter to send it" : "Inputs go here when the snippet asks for one"}
+            placeholder={waitingInput ? "El snippet espera un input. Enter para mandarlo" : "Acá van los inputs cuando el snippet los pida"}
             fullWidth
             size="small"
             sx={{fontFamily: fonts.mono}}

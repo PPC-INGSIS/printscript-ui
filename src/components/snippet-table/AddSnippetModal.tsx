@@ -62,7 +62,7 @@ export const AddSnippetModal = ({open, onClose, defaultSnippet}: {
             onClose();
         } catch (error) {
             // El modal queda abierto para que el usuario corrija el código y vuelva a guardar
-            createSnackbar('error', error instanceof Error ? error.message : "Could not create the snippet")
+            createSnackbar('error', error instanceof Error ? error.message : "No se pudo crear el snippet")
         }
     }
 
@@ -82,7 +82,7 @@ export const AddSnippetModal = ({open, onClose, defaultSnippet}: {
                 <Box sx={{display: 'flex', flexDirection: "row", justifyContent: "space-between"}}>
                     <Typography id="modal-modal-title" variant="h5" component="h2"
                                 sx={{display: 'flex', alignItems: 'center'}}>
-                        Add Snippet
+                        Nuevo snippet
                     </Typography>
                     <Button disabled={!snippetName || !description || !code || !language || !version || loadingSnippet} variant="contained"
                             disableRipple
@@ -90,7 +90,7 @@ export const AddSnippetModal = ({open, onClose, defaultSnippet}: {
                         <Box pr={1} display={"flex"} alignItems={"center"} justifyContent={"center"}>
                             {loadingSnippet ? <CircularProgress size={24}/> : <Save/>}
                         </Box>
-                        Save Snippet
+                        Guardar
                     </Button>
                 </Box>
             }
@@ -99,7 +99,7 @@ export const AddSnippetModal = ({open, onClose, defaultSnippet}: {
                 flexDirection: 'column',
                 gap: '16px'
             }}>
-                <InputLabel htmlFor="name">Name</InputLabel>
+                <InputLabel htmlFor="name">Nombre</InputLabel>
                 <Input onChange={e => setSnippetName(e.target.value)} value={snippetName} id="name"
                        sx={{width: '50%'}}/>
             </Box>
@@ -108,13 +108,13 @@ export const AddSnippetModal = ({open, onClose, defaultSnippet}: {
                 flexDirection: 'column',
                 gap: '16px'
             }}>
-                <InputLabel htmlFor="description">Description</InputLabel>
+                <InputLabel htmlFor="description">Descripción</InputLabel>
                 <Input onChange={e => setDescription(e.target.value)} value={description} id="description"
                        sx={{width: '100%'}}/>
             </Box>
             <Box sx={{display: 'flex', flexWrap: 'wrap', gap: '16px'}}>
                 <Box sx={{display: 'flex', flexDirection: 'column', gap: '16px', flex: '1 1 200px'}}>
-                    <InputLabel id="language-label">Language</InputLabel>
+                    <InputLabel id="language-label">Lenguaje</InputLabel>
                     <Select
                         labelId="language-label"
                         id="demo-simple-select"
@@ -130,7 +130,7 @@ export const AddSnippetModal = ({open, onClose, defaultSnippet}: {
                     </Select>
                 </Box>
                 <Box sx={{display: 'flex', flexDirection: 'column', gap: '16px', flex: '1 1 140px'}}>
-                    <InputLabel id="version-label">Version</InputLabel>
+                    <InputLabel id="version-label">Versión</InputLabel>
                     <Select
                         labelId="version-label"
                         id="version-select"
@@ -138,7 +138,7 @@ export const AddSnippetModal = ({open, onClose, defaultSnippet}: {
                         displayEmpty
                         onChange={(e: SelectChangeEvent<string>) => setVersion(e.target.value)}
                     >
-                        <MenuItem value="" disabled>Choose a version</MenuItem>
+                        <MenuItem value="" disabled>Elegí una versión</MenuItem>
                         {
                             versions.map(v => (
                                 <MenuItem data-testid={`menu-option-version-${v}`} key={v} value={v}>{v}</MenuItem>
@@ -147,7 +147,7 @@ export const AddSnippetModal = ({open, onClose, defaultSnippet}: {
                     </Select>
                 </Box>
             </Box>
-            <InputLabel>Code Snippet</InputLabel>
+            <InputLabel>Código</InputLabel>
             <Box width={"100%"} sx={{
                 backgroundColor: 'black', color: 'white', borderRadius: "8px",
             }}>

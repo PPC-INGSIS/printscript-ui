@@ -1,4 +1,5 @@
 import {createTheme} from "@mui/material";
+import {esES} from "@mui/material/locale";
 
 // La paleta sale del resaltado de sintaxis de un editor: la UI guarda código,
 // así que cada estado usa el color de un tipo de token.
@@ -29,6 +30,7 @@ export const fonts = {
     mono: '"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace',
 } as const
 
+// esES: los textos que arma Material UI (la paginación: "Filas por página", "1–10 de 20") en castellano
 export const theme = createTheme({
     palette: {
         primary: {main: tokens.keyword},
@@ -49,4 +51,4 @@ export const theme = createTheme({
         MuiButton: {defaultProps: {disableElevation: true}},
         MuiAppBar: {styleOverrides: {root: {backgroundColor: tokens.ink}}},
     },
-})
+}, esES)

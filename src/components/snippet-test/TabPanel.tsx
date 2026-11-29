@@ -40,18 +40,18 @@ export const TabPanel = ({snippetId, value, index, test: initialTest, setTestCas
         >
             {value === index && (
                 <Box display="flex" flexDirection="column" gap={2.5}>
-                    <TextField size="small" label="Name" value={testData.name ?? ""}
+                    <TextField size="small" label="Nombre" value={testData.name ?? ""}
                                onChange={(e) => edit({name: e.target.value})}/>
 
                     <LinesField
                         label="Input"
-                        helper="What each readInput call receives, in order."
+                        helper="Lo que recibe cada readInput, en orden."
                         value={testData.input ?? []}
                         onChange={(input) => edit({input})}
                     />
                     <LinesField
-                        label="Expected output"
-                        helper="One line per println, in order."
+                        label="Salida esperada"
+                        helper="Una línea por cada println, en orden."
                         value={testData.output ?? []}
                         onChange={(output) => edit({output})}
                     />
@@ -60,15 +60,15 @@ export const TabPanel = ({snippetId, value, index, test: initialTest, setTestCas
                         {testData.id && removeTestCase && (
                             <Button onClick={() => removeTestCase(testData.id ?? "")} color="error"
                                     startIcon={<DeleteOutline/>}>
-                                Delete
+                                Borrar
                             </Button>
                         )}
                         <Box flexGrow={1}/>
                         <Button disabled={!testData.name} onClick={() => setTestCase(testData)} variant="outlined">
-                            Save
+                            Guardar
                         </Button>
                         <Button onClick={run} variant="contained" startIcon={<PlayArrowRounded/>} disabled={isTesting}>
-                            {isTesting ? "Running…" : "Run test"}
+                            {isTesting ? "Corriendo…" : "Correr test"}
                         </Button>
                     </Box>
 
@@ -103,7 +103,7 @@ const LinesField = ({label, helper, value, onChange}: LinesFieldProps) => (
         }
         renderInput={(params) => (
             <TextField {...params} size="small" label={label}
-                       helperText={`${helper} Press Enter or leave the field to add a line.`}/>
+                       helperText={`${helper} Enter o salir del campo agrega la línea.`}/>
         )}
     />
 )
@@ -113,7 +113,7 @@ const TestResult = ({result}: { result: TestCaseResult }) => {
         return (
             <Box role="status" display="flex" alignItems="center" gap={1} color="success.main">
                 <CheckCircleOutline fontSize="small"/>
-                <Typography fontWeight={600}>Passed: it printed exactly the expected output.</Typography>
+                <Typography fontWeight={600}>Pasó: imprimió exactamente la salida esperada.</Typography>
             </Box>
         )
     }
@@ -124,10 +124,10 @@ const TestResult = ({result}: { result: TestCaseResult }) => {
         <Box role="status" display="flex" flexDirection="column" gap={1.5}>
             <Box display="flex" alignItems="center" gap={1} color="error.main">
                 <ErrorOutline fontSize="small"/>
-                <Typography fontWeight={600}>Failed</Typography>
+                <Typography fontWeight={600}>No pasó</Typography>
             </Box>
             {result.error && (
-                <Typography variant="body2" color="error.main">The snippet stopped: {result.error}</Typography>
+                <Typography variant="body2" color="error.main">El snippet se cortó: {result.error}</Typography>
             )}
             {/* Línea por línea, para ver dónde se separan. Las distintas van marcadas */}
             <Box component="table" sx={{
@@ -141,8 +141,8 @@ const TestResult = ({result}: { result: TestCaseResult }) => {
                 <thead>
                 <tr>
                     <th style={{width: 32}}>#</th>
-                    <th>Expected</th>
-                    <th>Printed</th>
+                    <th>Esperado</th>
+                    <th>Impreso</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -162,10 +162,10 @@ const TestResult = ({result}: { result: TestCaseResult }) => {
                 </tbody>
             </Box>
             {rows === 0 && (
-                <Typography variant="body2" color="text.secondary">Nothing was expected and nothing was printed.</Typography>
+                <Typography variant="body2" color="text.secondary">No se esperaba nada y no se imprimió nada.</Typography>
             )}
         </Box>
     )
 }
 
-const Missing = () => <Box component="span" color="text.disabled">no line</Box>
+const Missing = () => <Box component="span" color="text.disabled">sin línea</Box>

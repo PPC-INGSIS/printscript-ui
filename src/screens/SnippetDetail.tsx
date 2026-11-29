@@ -32,7 +32,7 @@ const DownloadButton = ({snippet}: { snippet?: Snippet }) => {
   const file = new Blob([snippet.content], {type: 'text/plain'});
 
   return (
-    <Tooltip title={"Download"}>
+    <Tooltip title={"Descargar"}>
       <IconButton sx={{
         cursor: "pointer"
       }}>
@@ -94,7 +94,7 @@ export const SnippetDetail = (props: SnippetDetailProps) => {
     shareSnippet({snippetId: id, userId: user.id}, {
       onSuccess: () => {
         setShareModalOppened(false)
-        createSnackbar('success', `Shared with ${user.name}`)
+        createSnackbar('success', `Compartido con ${user.name}`)
       },
       onError: (error) => createSnackbar('error', error.message),
     })
@@ -106,18 +106,18 @@ export const SnippetDetail = (props: SnippetDetailProps) => {
         </Box>
         {
           isLoading ? (<>
-            <Typography fontWeight={"bold"} mb={2} variant="h4">Loading...</Typography>
+            <Typography fontWeight={"bold"} mb={2} variant="h4">Cargando…</Typography>
             <CircularProgress/>
           </>) : <>
             <Typography variant="h4" fontWeight={"bold"}>{snippet?.name ?? "Snippet"}</Typography>
             {snippet && !owned && (
               <Typography variant="body2" color="text.secondary" mt={1}>
-                Shared with you by {snippet.author}. Only the owner can edit, share or delete it.
+                {snippet.author} lo compartió con vos. Solo su dueño puede editarlo, compartirlo o borrarlo.
               </Typography>
             )}
             <Box display="flex" flexDirection="row" gap="8px" padding="8px">
               {owned && (
-                <Tooltip title={"Share"}>
+                <Tooltip title={"Compartir"}>
                   <IconButton onClick={() => setShareModalOppened(true)}>
                     <Share/>
                   </IconButton>
@@ -130,17 +130,17 @@ export const SnippetDetail = (props: SnippetDetailProps) => {
               </Tooltip>
               <DownloadButton snippet={snippet}/>
               {owned && (<>
-                <Tooltip title={"Format"}>
+                <Tooltip title={"Formatear"}>
                   <IconButton onClick={() => formatSnippet(code)} disabled={isFormatLoading}>
                     <ReadMoreIcon />
                   </IconButton>
                 </Tooltip>
-                <Tooltip title={"Save changes"}>
+                <Tooltip title={"Guardar cambios"}>
                   <IconButton color={"primary"} onClick={saveChanges} disabled={isUpdateSnippetLoading || snippet?.content === code} >
                     <Save />
                   </IconButton>
                 </Tooltip>
-                <Tooltip title={"Delete"}>
+                <Tooltip title={"Borrar"}>
                   <IconButton onClick={() => setDeleteConfirmationModalOpen(true)} >
                     <Delete color={"error"} />
                   </IconButton>

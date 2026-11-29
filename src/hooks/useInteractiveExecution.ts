@@ -51,7 +51,7 @@ export const useInteractiveExecution = (
         // Primero se suelta: el onclose de este socket ya no tiene que tocar el estado
         socket.current = null
         current.close(1000)
-        add({kind: "info", text: "Stopped"})
+        add({kind: "info", text: "Detenido"})
         finish()
     }, [add, finish])
 
@@ -67,7 +67,7 @@ export const useInteractiveExecution = (
         try {
             token = await getAccessToken()
         } catch {
-            add({kind: "error", text: "Your session expired. Log in again."})
+            add({kind: "error", text: "La sesión venció. Volvé a iniciar sesión."})
             finish()
             return
         }
@@ -92,7 +92,7 @@ export const useInteractiveExecution = (
                     ended.current = true
                     add(message.error
                         ? {kind: "error", text: describeError(message.error)}
-                        : {kind: "info", text: "Finished"})
+                        : {kind: "info", text: "Terminó"})
                     break
                 case "rejected":
                     ended.current = true
@@ -104,7 +104,7 @@ export const useInteractiveExecution = (
             // Un socket que ya se soltó (Stop, otro Run, la pantalla se cerró) no toca el estado
             if (socket.current !== ws) return
             socket.current = null
-            if (!ended.current) add({kind: "error", text: "The connection closed before the snippet finished."})
+            if (!ended.current) add({kind: "error", text: "La conexión se cortó antes de que el snippet terminara."})
             finish()
         }
     }, [snippetId, getAccessToken, openSocket, add, finish])

@@ -35,7 +35,7 @@ export const TestSnippetModal = ({snippetId, snippetName, open, onClose}: TestSn
 
     const saveTestCase = (testCase: Partial<TestCase>) => postTestCase(testCase, {
         onSuccess: (saved) => {
-            createSnackbar('success', `Saved ${saved.name}`)
+            createSnackbar('success', `Se guardó ${saved.name}`)
             // Un test nuevo queda último en la lista: se pasa a su pestaña
             if (!testCase.id) setValue(count)
             return refresh()
@@ -56,15 +56,15 @@ export const TestSnippetModal = ({snippetId, snippetName, open, onClose}: TestSn
             <Box>
                 <Typography id="modal-modal-title" variant="h6" fontWeight={600}>Tests</Typography>
                 <Typography id="modal-modal-description" variant="body2" color="text.secondary">
-                    Each test runs{" "}
+                    Cada test corre{" "}
                     <Box component="span" sx={{fontFamily: fonts.mono}}>{snippetName}</Box>
-                    {" "}with its input and compares what it prints with the expected output.
+                    {" "}con su input y compara lo que imprime con la salida esperada.
                 </Typography>
             </Box>
             <Divider/>
 
             {isLoading ? (
-                <Typography color="text.secondary">Loading tests…</Typography>
+                <Typography color="text.secondary">Cargando tests…</Typography>
             ) : (
                 <Box display="grid" gridTemplateColumns={{xs: '1fr', sm: '180px 1fr'}} gap={3}>
                     <Box display="flex" flexDirection="column" gap={1} minWidth={0}>
@@ -75,7 +75,7 @@ export const TestSnippetModal = ({snippetId, snippetName, open, onClose}: TestSn
                                 // El formulario nuevo no es una pestaña: con él abierto no se marca ninguna
                                 value={value < count ? value : false}
                                 onChange={handleChange}
-                                aria-label="Saved tests"
+                                aria-label="Tests guardados"
                                 sx={{maxHeight: 320, borderRight: 1, borderColor: 'divider'}}
                             >
                                 {testCases?.map((testCase, index) => (
@@ -94,11 +94,11 @@ export const TestSnippetModal = ({snippetId, snippetName, open, onClose}: TestSn
                         <Button startIcon={<AddRounded/>} onClick={() => setValue(count)}
                                 variant={value === count ? "contained" : "text"}
                                 sx={{justifyContent: 'flex-start'}}>
-                            New test
+                            Nuevo test
                         </Button>
                         {count === 0 && (
                             <Typography variant="body2" color="text.secondary" mt={1}>
-                                No tests yet. Write the first one on the right.
+                                Todavía no hay tests. Escribí el primero a la derecha.
                             </Typography>
                         )}
                     </Box>
