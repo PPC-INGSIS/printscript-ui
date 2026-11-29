@@ -1,49 +1,67 @@
-import {BACKEND_URL} from "../../src/utils/constants";
+import {chooseVersion, typeCode, uniqueName} from "../support/helpers";
 
 describe('Add snippet tests', () => {
+  // El que creó el test, para borrarlo al final aunque el test falle después de crearlo
+  let created: string | undefined
+
   beforeEach(() => {
-    // cy.loginToAuth0(
-    //     AUTH0_USERNAME,
-    //     AUTH0_PASSWORD
-    // )
+    created = undefined
+    cy.loginAs('ana')
   })
+
+  afterEach(() => {
+    if (created) {
+      cy.openSnippet(created)
+      cy.deleteOpenSnippet()
+    }
+  })
+
   it('Can add snippets manually', () => {
-    cy.visit("/")
-    cy.intercept('POST', BACKEND_URL+"/snippets", (req) => {
-      req.reply((res) => {
-        expect(res.body).to.include.keys("id","name","content","language")
-        expect(res.statusCode).to.eq(200);
-      });
-    }).as('postRequest');
+    const name = uniqueName('manual')
+    cy.intercept('POST', '**/snippets').as('postRequest')
+    cy.visit('/')
 
-    /* ==== Generated with Cypress Studio ==== */
-    cy.get('.css-9jay18 > .MuiButton-root').click();
-    cy.get('.MuiList-root > [tabindex="0"]').click();
-    cy.get('#name').type('Some snippet name');
-    cy.get('#demo-simple-select').click()
-    cy.get('[data-testid="menu-option-printscript"]').click()
+    cy.contains('button', 'Agregar snippet').click()
+    cy.contains('li', 'Crear snippet').click()
+    cy.get('#name').type(name)
+    cy.get('#description').type('Creado por un test e2e')
+    chooseVersion('1.1')
+    typeCode('add-snippet-code-editor', ['const snippet: string = "some snippet";', 'println(snippet);'])
+    cy.contains('button', 'Crear snippet').click()
 
-    cy.get('[data-testid="add-snippet-code-editor"]').click();
-    cy.get('[data-testid="add-snippet-code-editor"]').type(`const snippet: String = "some snippet" \n print(snippet)`);
-    cy.contains('button', 'Crear snippet').click();
-
-    cy.wait('@postRequest').its('response.statusCode').should('eq', 200);
+    // La respuesta del POST no trae el contenido (para eso está el GET del snippet): se mira lo que se mandó
+    cy.wait('@postRequest').then(({request, response}) => {
+      expect(response?.statusCode).to.eq(201)
+      created = name
+      expect(response?.body).to.include.keys('id', 'name', 'language')
+      expect(request.body.content).to.contain('println(snippet);')
+    })
+    // Se lo busca por nombre: en la primera página puede no estar si el usuario ya tiene más de 10
+    cy.get('input[aria-label="Buscar snippets por nombre"]').type(name)
+    cy.contains('[data-testid="snippet-row"]', name).should('be.visible')
   })
 
   it('Can add snippets via file', () => {
-    cy.visit("/")
-    cy.intercept('POST', BACKEND_URL+"/snippets", (req) => {
-      req.reply((res) => {
-        expect(res.body).to.include.keys("id","name","content","language")
-        expect(res.statusCode).to.eq(200);
-      });
-    }).as('postRequest');
+    const name = uniqueName('archivo')
+    // El tipo de archivo se reconoce con los lenguajes de la API: hay que esperar a que lleguen
+    cy.intercept('GET', '**/languages').as('languages')
+    cy.intercept('POST', '**/snippets').as('postRequest')
+    cy.visit('/')
+    cy.wait('@languages')
 
-    /* ==== Generated with Cypress Studio ==== */
-    cy.get('[data-testid="upload-file-input"').selectFile("cypress/fixtures/example_ps.ps", {force: true})
+    cy.get('[data-testid="upload-file-input"]').selectFile('cypress/fixtures/example_ps.ps', {force: true})
 
-    cy.contains('button', 'Crear snippet').click();
+    // El archivo trae el código; el nombre se cambia por uno único y faltan la descripción y la versión
+    cy.get('#name').clear().type(name)
+    cy.get('#description').type('Subido desde un archivo por un test e2e')
+    chooseVersion('1.1')
+    cy.contains('button', 'Crear snippet').click()
 
-    cy.wait('@postRequest').its('response.statusCode').should('eq', 200);
+    // Lo que importa del archivo es que su contenido sea lo que se guardó
+    cy.wait('@postRequest').then(({request, response}) => {
+      expect(response?.statusCode).to.eq(201)
+      created = name
+      expect(request.body.content).to.contain('println(a + b);')
+    })
   })
 })

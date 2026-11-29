@@ -1,19 +1,3 @@
-// ***********************************************************
-// This example support/e2e.ts is processed and
-// loaded automatically before your test files.
-//
-// This is a great place to put global configuration and
-// behavior that modifies Cypress.
-//
-// You can change the location of this file or turn off
-// automatically serving support files with the
-// 'supportFile' configuration option.
-//
-// You can read more here:
-// https://on.cypress.io/configuration
-// ***********************************************************
-
-// Import commands.js using ES2015 syntax:
 import './commands'
 import {loginViaAuth0Ui} from "./auth-provider-commands/auth0";
 
@@ -25,20 +9,35 @@ Cypress.Commands.add('loginToAuth0', (username: string, password: string) => {
   })
   log.snapshot('before')
 
+  // La sesión se guarda y se reusa entre tests: entrar por la pantalla de Auth0 en cada uno es lento
   cy.session(
       `auth0-${username}`,
       () => {
         loginViaAuth0Ui(username, password)
       },
       {
+        // El token vive en memoria (no en localStorage), así que no hay nada que mirar ahí:
+        // lo que se valida es que la app cargue sin mandar al login. Si no, la sesión se rehace
         validate: () => {
-          // Validate presence of access token in localStorage.
-          cy.wrap(localStorage)
-              .invoke('getItem', 'authAccessToken')
-              .should('exist')
+          cy.visit('/')
+          cy.contains('button', 'Agregar snippet').should('be.visible')
         },
+        cacheAcrossSpecs: true,
       }
   )
   log.snapshot('after')
   log.end()
+})
+
+// Los dos usuarios de prueba. Las credenciales se leen con cy.env y no viajan como variables del navegador
+const CREDENTIALS = {
+  ana: ['E2E_USERNAME', 'E2E_PASSWORD'],
+  beto: ['E2E_OTHER_USERNAME', 'E2E_OTHER_PASSWORD'],
+} as const
+
+Cypress.Commands.add('loginAs', (user: 'ana' | 'beto') => {
+  const [usernameKey, passwordKey] = CREDENTIALS[user]
+  cy.env([usernameKey, passwordKey]).then((values) => {
+    cy.loginToAuth0(values[usernameKey], values[passwordKey])
+  })
 })
