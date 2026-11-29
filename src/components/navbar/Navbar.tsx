@@ -14,7 +14,7 @@ import {
     Typography
 } from "@mui/material";
 import {Code, Logout, Rule} from "@mui/icons-material";
-import {MouseEvent, ReactNode, useState} from "react";
+import {MouseEvent, ReactNode, useEffect, useState} from "react";
 import {useLocation, useNavigate} from "react-router-dom";
 import {useAuth0} from "@auth0/auth0-react";
 import {keyframes} from "@emotion/react";
@@ -50,33 +50,51 @@ const blink = keyframes`
 
 const noMotion = {'@media (prefers-reduced-motion: reduce)': {animation: 'none'}};
 
+/*
+ * Si el logo ya se escribió en esta carga de la página. Vive fuera del componente porque cada pantalla
+ * monta su propia Navbar (withNavbar): con estado de React, el logo se volvía a tipear en cada cambio
+ * de pestaña, y una animación que se repite deja de decir algo y pasa a estorbar.
+ */
+let wordmarkTyped = false
+
 // El logo es una línea de PrintScript que se escribe una sola vez al cargar
-const Wordmark = () => (
-    <Box component="span" sx={{display: 'inline-flex', alignItems: 'center', fontFamily: fonts.mono, fontWeight: 500}}>
-        <Box component="span" aria-hidden sx={{
-            display: 'inline-block',
-            overflow: 'hidden',
-            whiteSpace: 'nowrap',
-            width: `${WORDMARK_LENGTH}ch`,
-            animation: `${typing} 1.1s steps(${WORDMARK_LENGTH}) 0.3s both`,
-            ...noMotion,
-        }}>
-            <Box component="span" sx={{color: syntax.keyword}}>println</Box>
-            <Box component="span" sx={{color: syntax.punctuation}}>(</Box>
-            <Box component="span" sx={{color: syntax.string}}>"Snippets"</Box>
-            <Box component="span" sx={{color: syntax.punctuation}}>);</Box>
+const Wordmark = () => {
+    // Se lee al montar: la primera Navbar anima, las siguientes lo muestran ya escrito
+    const [animate] = useState(() => !wordmarkTyped)
+    useEffect(() => {
+        wordmarkTyped = true
+    }, [])
+    const motion = animate ? {} : {animation: 'none'}
+
+    return (
+        <Box component="span" sx={{display: 'inline-flex', alignItems: 'center', fontFamily: fonts.mono, fontWeight: 500}}>
+            <Box component="span" aria-hidden sx={{
+                display: 'inline-block',
+                overflow: 'hidden',
+                whiteSpace: 'nowrap',
+                width: `${WORDMARK_LENGTH}ch`,
+                animation: `${typing} 1.1s steps(${WORDMARK_LENGTH}) 0.3s both`,
+                ...noMotion,
+                ...motion,
+            }}>
+                <Box component="span" sx={{color: syntax.keyword}}>println</Box>
+                <Box component="span" sx={{color: syntax.punctuation}}>(</Box>
+                <Box component="span" sx={{color: syntax.string}}>"Snippets"</Box>
+                <Box component="span" sx={{color: syntax.punctuation}}>);</Box>
+            </Box>
+            <Box component="span" aria-hidden sx={{
+                width: '0.55ch',
+                height: '1.1em',
+                ml: '2px',
+                bgcolor: syntax.caret,
+                // Titila unas veces cuando termina de escribirse y queda fijo
+                animation: `${blink} 1s steps(1) 1.4s 5`,
+                ...noMotion,
+                ...motion,
+            }}/>
         </Box>
-        <Box component="span" aria-hidden sx={{
-            width: '0.55ch',
-            height: '1.1em',
-            ml: '2px',
-            bgcolor: syntax.caret,
-            // Titila unas veces cuando termina de escribirse y queda fijo
-            animation: `${blink} 1s steps(1) 1.4s 5`,
-            ...noMotion,
-        }}/>
-    </Box>
-);
+    );
+};
 
 const getInitials = (text: string) =>
     text.split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map(part => part[0].toUpperCase()).join('');

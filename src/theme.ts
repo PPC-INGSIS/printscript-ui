@@ -19,6 +19,7 @@ export const tokens = {
 export const syntax = {
     keyword: '#A5B4FC',
     string: '#5EEAD4',
+    number: '#FCD34D',
     punctuation: '#CBD5E1',
     caret: '#E2E8F0',
     comment: '#94A3B8',

@@ -1,9 +1,10 @@
-import {Box, Button, OutlinedInput, Tooltip, Typography} from "@mui/material";
+import {alpha, Box, Button, InputBase, Tooltip} from "@mui/material";
 import {PlayArrowRounded, StopRounded} from "@mui/icons-material";
 import {KeyboardEvent, useEffect, useRef, useState} from "react";
 import {useAuth0} from "@auth0/auth0-react";
 import {ConsoleLine, useInteractiveExecution} from "../hooks/useInteractiveExecution.ts";
 import {fonts, syntax} from "../theme.ts";
+import {CodeWindow, darkContained, windowBorder} from "../components/snippet-detail/CodeWindow.tsx";
 
 type SnippetExecutionProps = {
   snippetId: string
@@ -39,37 +40,38 @@ export const SnippetExecution = ({snippetId, unsavedChanges}: SnippetExecutionPr
     }
   }
 
-  return (
-      <Box display="flex" flexDirection="column" gap={1}>
-        <Box display="flex" alignItems="center" justifyContent="space-between">
-          <Typography fontWeight={600}>Consola</Typography>
-          {active ? (
-              <Button onClick={stop} color="error" startIcon={<StopRounded/>}>Detener</Button>
-          ) : (
-              <Tooltip title={unsavedChanges ? "Guardá los cambios para ejecutarlos: Ejecutar usa el código guardado" : ""}>
-                {/* El span deja mostrar el tooltip aunque el botón esté deshabilitado */}
-                <span>
-                  <Button onClick={run} disabled={unsavedChanges} variant="contained" startIcon={<PlayArrowRounded/>}>
-                    Ejecutar
-                  </Button>
-                </span>
-              </Tooltip>
-          )}
-        </Box>
+  // Ejecutar o Detener, en la pestaña de la consola: actúan sobre lo que se ve abajo
+  const actions = active ? (
+      <Button onClick={stop} variant="contained" color="error" size="small" startIcon={<StopRounded/>}>
+        Detener
+      </Button>
+  ) : (
+      <Tooltip title={unsavedChanges ? "Guardá los cambios para ejecutarlos: Ejecutar usa el código guardado" : ""}>
+        {/* El span deja mostrar el tooltip aunque el botón esté deshabilitado */}
+        <span>
+          <Button onClick={run} disabled={unsavedChanges} variant="contained" size="small" sx={darkContained}
+                  startIcon={<PlayArrowRounded/>}>
+            Ejecutar
+          </Button>
+        </span>
+      </Tooltip>
+  )
 
+  return (
+      <CodeWindow title="Consola" actions={actions}>
         <Box
             ref={consoleRef}
             role="log"
             aria-live="polite"
             sx={{
-              bgcolor: 'black',
               color: syntax.punctuation,
               fontFamily: fonts.mono,
-              fontSize: 15,
-              p: 1.5,
-              borderRadius: 1,
-              minHeight: 160,
-              maxHeight: 320,
+              fontSize: 14,
+              lineHeight: 1.6,
+              px: 2,
+              py: 1.5,
+              minHeight: 120,
+              maxHeight: 280,
               overflowY: 'auto',
               whiteSpace: 'pre-wrap',
               overflowWrap: 'anywhere',
@@ -82,7 +84,8 @@ export const SnippetExecution = ({snippetId, unsavedChanges}: SnippetExecutionPr
           ) : lines.map((line, index) => <ConsoleRow key={index} line={line}/>)}
         </Box>
 
-        <OutlinedInput
+        {/* El input es la última línea de la consola, como el prompt de una terminal */}
+        <InputBase
             inputRef={inputRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -90,10 +93,20 @@ export const SnippetExecution = ({snippetId, unsavedChanges}: SnippetExecutionPr
             disabled={!waitingInput}
             placeholder={waitingInput ? "El snippet espera un input. Enter para mandarlo" : "Acá van los inputs cuando el snippet los pida"}
             fullWidth
-            size="small"
-            sx={{fontFamily: fonts.mono}}
+            startAdornment={<Box component="span" sx={{color: syntax.string, mr: 1}}>{">"}</Box>}
+            sx={{
+              fontFamily: fonts.mono,
+              fontSize: 14,
+              color: syntax.caret,
+              px: 2,
+              py: 1,
+              borderTop: windowBorder,
+              '& input::placeholder': {color: syntax.comment, opacity: 1},
+              '&.Mui-disabled input': {WebkitTextFillColor: syntax.comment},
+              '&.Mui-focused': {bgcolor: alpha('#FFFFFF', 0.04)},
+            }}
         />
-      </Box>
+      </CodeWindow>
   )
 }
 

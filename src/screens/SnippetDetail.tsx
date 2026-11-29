@@ -4,49 +4,80 @@ import {highlight, languages} from "prismjs";
 import "prismjs/components/prism-clike";
 import "prismjs/components/prism-javascript";
 import "prismjs/themes/prism-okaidia.css";
-import {Box, CircularProgress, IconButton, Tooltip, Typography} from "@mui/material";
+import {alpha, Box, Button, IconButton, Skeleton, Tooltip, Typography} from "@mui/material";
 import CloseIcon from '@mui/icons-material/Close';
 import {
   useUpdateSnippetById
 } from "../utils/queries.tsx";
 import {useFormatSnippet, useGetSnippetById, useShareSnippet} from "../utils/queries.tsx";
 import {Bòx} from "../components/snippet-table/SnippetBox.tsx";
-import {BugReport, Delete, Download, Save, Share} from "@mui/icons-material";
+import {BugReport, DeleteOutline, Download, FormatAlignLeft, Share} from "@mui/icons-material";
 import {ShareSnippetModal} from "../components/snippet-detail/ShareSnippetModal.tsx";
 import {TestSnippetModal} from "../components/snippet-test/TestSnippetModal.tsx";
 import {Snippet} from "../utils/snippet.ts";
 import {User} from "../utils/users.ts";
 import {SnippetExecution} from "./SnippetExecution.tsx";
-import ReadMoreIcon from '@mui/icons-material/ReadMore';
 import {queryClient} from "../App.tsx";
 import {DeleteConfirmationModal} from "../components/snippet-detail/DeleteConfirmationModal.tsx";
 import {useSnackbarContext} from "../contexts/snackbarContext.tsx";
+import {CodeWindow, darkContained, darkOutlined} from "../components/snippet-detail/CodeWindow.tsx";
+import {compliance} from "../utils/compliance.ts";
+import {fonts, syntax} from "../theme.ts";
 
 type SnippetDetailProps = {
   id: string;
   handleCloseModal: () => void;
 }
 
-const DownloadButton = ({snippet}: { snippet?: Snippet }) => {
-  if (!snippet) return null;
+// El id del lenguaje viene en minúscula ("printscript"); para mostrarlo, con su nombre
+const languageName = (language: string) => language === "printscript" ? "PrintScript" : language
+
+const DownloadButton = ({snippet}: { snippet: Snippet }) => {
   const file = new Blob([snippet.content], {type: 'text/plain'});
 
   return (
-    <Tooltip title={"Descargar"}>
-      <IconButton sx={{
-        cursor: "pointer"
-      }}>
-        <a download={`${snippet.name}.${snippet.extension}`} target="_blank"
-           rel="noreferrer" href={URL.createObjectURL(file)} style={{
-          textDecoration: "none",
-          color: "inherit",
-          display: 'flex',
-          alignItems: 'center',
-        }}>
-          <Download/>
-        </a>
-      </IconButton>
-    </Tooltip>
+      <Button component="a" download={`${snippet.name}.${snippet.extension}`} target="_blank" rel="noreferrer"
+              href={URL.createObjectURL(file)} startIcon={<Download/>} color="inherit">
+        Descargar
+      </Button>
+  )
+}
+
+// Lenguaje, versión y si cumple las reglas: lo que hace falta saber antes de tocar el código
+const SnippetFacts = ({snippet}: { snippet: Snippet }) => {
+  const {label, color} = compliance[snippet.compliance]
+  return (
+      <Box display="flex" flexWrap="wrap" alignItems="center" columnGap={2.5} rowGap={0.5} mt={0.5}>
+        <Typography variant="body2" color="text.secondary">
+          {languageName(snippet.language)} {snippet.version}
+        </Typography>
+        <Box display="flex" alignItems="center" gap={0.75}>
+          <Box sx={{width: 8, height: 8, borderRadius: '50%', bgcolor: color}}/>
+          <Typography variant="body2" sx={{color}} fontWeight={500}>{label}</Typography>
+        </Box>
+        {!snippet.owned && (
+          <Typography variant="body2" color="text.secondary">De {snippet.author}</Typography>
+        )}
+      </Box>
+  )
+}
+
+// Mientras carga, la forma de lo que va a aparecer: el ojo ya sabe dónde va a estar cada cosa, y no salta
+const DetailSkeleton = () => {
+  const line = {bgcolor: alpha('#FFFFFF', 0.08)}
+  return (
+      <Box display="flex" flexDirection="column" gap={3} aria-busy="true" aria-label="Cargando el snippet">
+        <CodeWindow title={<Skeleton width={120} sx={line}/>}>
+          <Box sx={{p: 2, minHeight: 320}}>
+            {[70, 45, 60, 30].map((width, i) => (
+              <Skeleton key={i} width={`${width}%`} sx={{...line, mb: 1}}/>
+            ))}
+          </Box>
+        </CodeWindow>
+        <CodeWindow title="Consola">
+          <Box sx={{minHeight: 120}}/>
+        </CodeWindow>
+      </Box>
   )
 }
 
@@ -66,6 +97,7 @@ export const SnippetDetail = (props: SnippetDetailProps) => {
   const {createSnackbar} = useSnackbarContext()
   // Mientras no cargó, nada de acciones del dueño: es mejor que aparezcan un instante tarde que ofrecer algo que da 404
   const owned = snippet?.owned ?? false
+  const unsavedChanges = snippet !== undefined && snippet.content !== code
 
   // El editor solo cambia el código: el resto de los datos viajan como están, porque el PUT los pide todos
   const saveChanges = () => {
@@ -99,82 +131,106 @@ export const SnippetDetail = (props: SnippetDetailProps) => {
       onError: (error) => createSnackbar('error', error.message),
     })
 
+  // Formatear y Guardar actúan sobre el código del editor: van en su pestaña, y solo para el dueño
+  const editorActions = owned && (<>
+    <Button variant="outlined" size="small" startIcon={<FormatAlignLeft/>} sx={darkOutlined}
+            disabled={isFormatLoading}
+            onClick={() => formatSnippet(
+                {snippetId: id, content: code},
+                // Un código que el lenguaje no puede analizar no se formatea: se muestra el motivo
+                {onError: (error) => createSnackbar('error', error.message)},
+            )}>
+      Formatear
+    </Button>
+    <Button variant="contained" size="small" sx={darkContained} onClick={saveChanges}
+            disabled={isUpdateSnippetLoading || !unsavedChanges}>
+      {isUpdateSnippetLoading ? "Guardando…" : unsavedChanges ? "Guardar" : "Guardado"}
+    </Button>
+  </>)
+
   return (
-      <Box p={4} minWidth={'60vw'}>
-        <Box width={'100%'} p={2} display={'flex'} justifyContent={'flex-end'}>
-          <CloseIcon style={{cursor: "pointer"}} onClick={handleCloseModal}/>
+      // Ancho fijo con tope: con un porcentaje, en un monitor ancho las líneas quedaban larguísimas
+      <Box sx={{width: 'min(960px, 100vw)', p: {xs: 2, sm: 4}, display: 'flex', flexDirection: 'column', gap: 3}}>
+        <Box display="flex" alignItems="flex-start" justifyContent="space-between" gap={2}>
+          <Box minWidth={0}>
+            <Typography variant="h5" component="h2" fontWeight={600} sx={{overflowWrap: 'anywhere'}}>
+              {isLoading ? <Skeleton width={240}/> : snippet?.name ?? "Snippet"}
+            </Typography>
+            {isLoading ? <Skeleton width={180}/> : snippet && <SnippetFacts snippet={snippet}/>}
+          </Box>
+          <Tooltip title="Cerrar">
+            <IconButton onClick={handleCloseModal} edge="end">
+              <CloseIcon/>
+            </IconButton>
+          </Tooltip>
         </Box>
-        {
-          isLoading ? (<>
-            <Typography fontWeight={"bold"} mb={2} variant="h4">Cargando…</Typography>
-            <CircularProgress/>
-          </>) : <>
-            <Typography variant="h4" fontWeight={"bold"}>{snippet?.name ?? "Snippet"}</Typography>
-            {snippet && !owned && (
-              <Typography variant="body2" color="text.secondary" mt={1}>
-                {snippet.author} lo compartió con vos. Solo su dueño puede editarlo, compartirlo o borrarlo.
-              </Typography>
-            )}
-            <Box display="flex" flexDirection="row" gap="8px" padding="8px">
-              {owned && (
-                <Tooltip title={"Compartir"}>
-                  <IconButton onClick={() => setShareModalOppened(true)}>
-                    <Share/>
-                  </IconButton>
-                </Tooltip>
-              )}
-              <Tooltip title={"Test"}>
-                <IconButton onClick={() => setTestModalOpened(true)}>
-                  <BugReport/>
-                </IconButton>
-              </Tooltip>
-              <DownloadButton snippet={snippet}/>
-              {owned && (<>
-                <Tooltip title={"Formatear"}>
-                  <IconButton onClick={() => formatSnippet(
-                      {snippetId: id, content: code},
-                      // Un código que el lenguaje no puede analizar no se formatea: se muestra el motivo
-                      {onError: (error) => createSnackbar('error', error.message)},
-                  )} disabled={isFormatLoading}>
-                    <ReadMoreIcon />
-                  </IconButton>
-                </Tooltip>
-                <Tooltip title={"Guardar cambios"}>
-                  <IconButton color={"primary"} onClick={saveChanges} disabled={isUpdateSnippetLoading || snippet?.content === code} >
-                    <Save />
-                  </IconButton>
-                </Tooltip>
-                <Tooltip title={"Borrar"}>
-                  <IconButton onClick={() => setDeleteConfirmationModalOpen(true)} >
-                    <Delete color={"error"} />
-                  </IconButton>
-                </Tooltip>
-              </>)}
-            </Box>
-            <Box display={"flex"} gap={2}>
+
+        {isLoading ? <DetailSkeleton/> : <>
+          {snippet && !owned && (
+            <Typography variant="body2" color="text.secondary" mt={-1.5}>
+              Solo su dueño puede editarlo, compartirlo o borrarlo.
+            </Typography>
+          )}
+
+          <Box display="flex" flexDirection="column" gap={1}>
+            <CodeWindow
+                title={<>
+                  <Box component="span" sx={{overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}>
+                    {snippet ? `${snippet.name}.${snippet.extension}` : ""}
+                  </Box>
+                  {/* Como en un editor: el punto avisa que lo que se ve no es lo que está guardado */}
+                  {unsavedChanges && (
+                    <Tooltip title="Cambios sin guardar">
+                      <Box component="span" sx={{width: 8, height: 8, borderRadius: '50%', bgcolor: syntax.number, flexShrink: 0}}/>
+                    </Tooltip>
+                  )}
+                </>}
+                actions={editorActions}
+            >
               {/* minWidth 0: un hijo de flex no se achica por debajo de su línea más larga. Sin esto, una
                   línea sin espacios (miles de paréntesis) estiraba la caja y la página a cientos de miles de px */}
-              <Bòx flex={1} minWidth={0} height={"fit-content"} overflow={"none"} minHeight={"500px"} bgcolor={'black'} color={'white'} code={code}>
+              <Bòx minWidth={0} color={'white'} code={code}>
                 <Editor
                     value={code}
-                    padding={10}
+                    padding={16}
                     // Lo compartido se lee: si se pudiera escribir, el usuario editaría algo que no puede guardar
                     readOnly={!owned}
                     onValueChange={(code) => setCode(code)}
                     highlight={(code) => highlight(code, languages.js, "javascript")}
                     style={{
-                      minHeight: "500px",
-                      fontFamily: "monospace",
-                      fontSize: 17,
+                      minHeight: 320,
+                      fontFamily: fonts.mono,
+                      fontSize: 15,
+                      lineHeight: 1.6,
                     }}
                 />
               </Bòx>
-            </Box>
-            <Box pt={1} flex={1} marginTop={2}>
-              <SnippetExecution snippetId={id} unsavedChanges={snippet !== undefined && snippet.content !== code}/>
-            </Box>
-          </>
-        }
+            </CodeWindow>
+
+            {/* Lo que no cambia el código va abajo y más liviano. Borrar, aparte: que no se toque sin querer */}
+            {snippet && (
+              <Box display="flex" flexWrap="wrap" alignItems="center" gap={0.5}>
+                {owned && (
+                  <Button startIcon={<Share/>} color="inherit" onClick={() => setShareModalOppened(true)}>
+                    Compartir
+                  </Button>
+                )}
+                <Button startIcon={<BugReport/>} color="inherit" onClick={() => setTestModalOpened(true)}>
+                  Tests
+                </Button>
+                <DownloadButton snippet={snippet}/>
+                {owned && (
+                  <Button startIcon={<DeleteOutline/>} color="error" sx={{ml: 'auto'}}
+                          onClick={() => setDeleteConfirmationModalOpen(true)}>
+                    Borrar
+                  </Button>
+                )}
+              </Box>
+            )}
+          </Box>
+
+          <SnippetExecution snippetId={id} unsavedChanges={unsavedChanges}/>
+        </>}
         <ShareSnippetModal loading={loadingShare || isLoading} open={shareModalOppened}
                            onClose={() => setShareModalOppened(false)}
                            onShare={handleShareSnippet} snippetName={snippet?.name ?? ""}/>
@@ -183,4 +239,3 @@ export const SnippetDetail = (props: SnippetDetailProps) => {
       </Box>
   );
 }
-
