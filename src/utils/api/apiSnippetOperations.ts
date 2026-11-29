@@ -276,9 +276,9 @@ export class ApiSnippetOperations implements SnippetOperations {
 
 type RuleKind = "format" | "lint"
 
-// Con posición: "Line 1, column 15: ...". Sin posición, solo el mensaje
+// Con posición: "Línea 1, columna 15: ...". Sin posición, solo el mensaje
 const formatCodeError = (e: CodeError): string =>
-    e.line == null ? e.message : `Line ${e.line}, column ${e.column}: ${e.message}`
+    e.line == null ? e.message : `Línea ${e.line}, columna ${e.column}: ${e.message}`
 
 // Convierte la respuesta de error de la API en un mensaje que se puede mostrar al usuario
 const toError = (error: unknown): Error => {

@@ -53,4 +53,4 @@ export const parseServerMessage = (data: unknown): ServerMessage | undefined => 
 }
 
 export const describeError = (error: ExecutionError): string =>
-    error.line == null ? error.message : `Line ${error.line}, column ${error.column}: ${error.message}`
+    error.line == null ? error.message : `Línea ${error.line}, columna ${error.column}: ${error.message}`
