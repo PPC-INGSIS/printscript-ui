@@ -27,6 +27,9 @@ export interface SnippetOperations {
   // El id hace falta: la API formatea con la versión del snippet y las reglas de su dueño
   formatSnippet(snippetId: string, content: string): Promise<string>
 
+  // Lo que escribió el usuario, sin formatear: getSnippetById trae el formateado si existe
+  getOriginalContent(snippetId: string): Promise<string>
+
   postTestCase(snippetId: string, testCase: Partial<TestCase>): Promise<TestCase>
 
   removeTestCase(snippetId: string, id: string): Promise<string>

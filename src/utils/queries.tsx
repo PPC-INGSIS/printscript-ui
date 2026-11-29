@@ -152,6 +152,15 @@ export const useFormatSnippet = () => {
   );
 }
 
+// Una mutación y no una query: se pide al tocar Descargar, no al abrir el snippet
+export const useGetOriginalContent = () => {
+  const snippetOperations = useSnippetsOperations()
+
+  return useMutation<string, Error, string>(
+      snippetId => snippetOperations.getOriginalContent(snippetId)
+  );
+}
+
 export const useDeleteSnippet = ({onSuccess}: {onSuccess: () => void}) => {
   const snippetOperations = useSnippetsOperations()
 
