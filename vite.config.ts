@@ -18,6 +18,9 @@ export default defineConfig(({ mode }) => {
         '/api': {
           target: env.API_PROXY_TARGET || 'http://127.0.0.1:8080',
           rewrite: (path) => path.replace(/^\/api/, ''),
+          // Con API_PROXY_TARGET apuntando a dev, el Host tiene que ser el de dev: con localhost:5173,
+          // nginx no reconoce el pedido. Contra el 8080 local da lo mismo
+          changeOrigin: true,
           // La ejecución interactiva es un WebSocket: sin esto, el proxy no deja pasar el Upgrade
           ws: true,
         },

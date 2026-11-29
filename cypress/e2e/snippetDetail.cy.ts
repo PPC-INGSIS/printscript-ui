@@ -22,7 +22,7 @@ describe('Add snippet tests', () => {
   })
 
   it('Can share a snippet ', () => {
-    cy.get('[aria-label="Compartir"]').click();
+    cy.contains('button', 'Compartir').click();
     cy.get('#\\:rl\\:').click();
     cy.get('#\\:rl\\:-option-0').click();
     cy.get('.css-1yuhvjn > .MuiBox-root > .MuiButton-contained').click();
@@ -35,13 +35,13 @@ describe('Add snippet tests', () => {
   });
 
   it('Can format snippets', function() {
-    cy.get('[data-testid="ReadMoreIcon"] > path').click();
+    cy.contains('button', 'Formatear').click();
   });
 
   it('Can save snippets', function() {
     cy.get('.css-10egq61 > .MuiBox-root > div > .npm__react-simple-code-editor__textarea').click();
     cy.get('.css-10egq61 > .MuiBox-root > div > .npm__react-simple-code-editor__textarea').type("Some new line");
-    cy.get('[data-testid="SaveIcon"] > path').click();
+    cy.contains('button', 'Guardar').click();
   });
 
   it('Can delete snippets', function() {

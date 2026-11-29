@@ -25,7 +25,7 @@ describe('Add snippet tests', () => {
 
     cy.get('[data-testid="add-snippet-code-editor"]').click();
     cy.get('[data-testid="add-snippet-code-editor"]').type(`const snippet: String = "some snippet" \n print(snippet)`);
-    cy.get('[data-testid="SaveIcon"]').click();
+    cy.contains('button', 'Crear snippet').click();
 
     cy.wait('@postRequest').its('response.statusCode').should('eq', 200);
   })
@@ -42,7 +42,7 @@ describe('Add snippet tests', () => {
     /* ==== Generated with Cypress Studio ==== */
     cy.get('[data-testid="upload-file-input"').selectFile("cypress/fixtures/example_ps.ps", {force: true})
 
-    cy.get('[data-testid="SaveIcon"]').click();
+    cy.contains('button', 'Crear snippet').click();
 
     cy.wait('@postRequest').its('response.statusCode').should('eq', 200);
   })

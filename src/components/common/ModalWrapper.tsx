@@ -25,7 +25,10 @@ export const ModalWrapper = ({open, onClose, children, maxWidth}: ModalWrapperPr
           width: maxWidth ? `min(${maxWidth}px, calc(100% - 32px))` : '50%',
           display: 'flex',
           flexDirection: 'column',
-          gap: '16px'
+          gap: '16px',
+          // Un modal más alto que la pantalla se scrollea adentro: si no, sus botones quedaban fuera de vista
+          maxHeight: 'calc(100vh - 32px)',
+          overflowY: 'auto',
         }}>
           {children}
         </Box>
