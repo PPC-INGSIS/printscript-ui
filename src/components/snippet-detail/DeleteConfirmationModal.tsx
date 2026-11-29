@@ -23,7 +23,7 @@ export const DeleteConfirmationModal = (props: DeleteConfirmationModalProps) => 
     onSuccess: async () => {
       onClose();
       setCloseDetails();
-      createSnackbar('success', `Deleted "${name}"`)
+      createSnackbar('success', `Se borró "${name}"`)
       await queryClient.invalidateQueries('listSnippets')
     },
   })
@@ -51,22 +51,22 @@ export const DeleteConfirmationModal = (props: DeleteConfirmationModalProps) => 
           </Box>
 
           <Typography id="modal-modal-title" variant={"h6"} fontWeight={600} sx={{overflowWrap: 'anywhere'}}>
-            Delete{" "}
+            ¿Borrar{" "}
             <Box component={"span"} sx={{fontFamily: fonts.mono, fontWeight: 500}}>"{name}"</Box>?
           </Typography>
 
           <Typography id="modal-modal-description" color={"text.secondary"} sx={{maxWidth: 300}}>
-            Its code is deleted and everyone you shared it with loses access. This can't be undone.
+            Se borra el código y pierden el acceso todos con quienes lo compartiste. No se puede deshacer.
           </Typography>
         </Box>
 
         <Box display={"grid"} gridTemplateColumns={"1fr 1fr"} gap={1.5} mt={1}>
           {/* El foco arranca acá: un Enter apurado cancela, no borra */}
           <Button onClick={onClose} variant={"outlined"} autoFocus disabled={isLoading}>
-            Cancel
+            Cancelar
           </Button>
           <Button onClick={handleDelete} variant={"contained"} color={"error"} disabled={isLoading}>
-            {isLoading ? "Deleting…" : "Delete"}
+            {isLoading ? "Borrando…" : "Borrar"}
           </Button>
         </Box>
       </ModalWrapper>

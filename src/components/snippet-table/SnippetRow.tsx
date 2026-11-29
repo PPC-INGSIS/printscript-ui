@@ -5,10 +5,10 @@ import {tokens} from "../../theme.ts";
 
 // Cada estado usa el color de un tipo de token: string (bien), number (en curso), error (mal)
 const compliance: Record<ComplianceEnum, { label: string, color: string }> = {
-  'compliant': {label: 'Compliant', color: tokens.string},
-  'pending': {label: 'Pending', color: tokens.number},
-  'not-compliant': {label: 'Not compliant', color: tokens.error},
-  'failed': {label: 'Failed', color: tokens.error},
+  'compliant': {label: 'Cumple', color: tokens.string},
+  'pending': {label: 'Pendiente', color: tokens.number},
+  'not-compliant': {label: 'No cumple', color: tokens.error},
+  'failed': {label: 'No se pudo validar', color: tokens.error},
 };
 
 const StyledTableRow = styled(TableRow)(({theme}) => ({

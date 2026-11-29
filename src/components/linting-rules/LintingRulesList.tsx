@@ -53,10 +53,10 @@ const LintingRulesList = () => {
 
   return (
     <Card style={{padding: 16, margin: 16}}>
-      <Typography variant={"h6"}>Linting rules</Typography>
+      <Typography variant={"h6"}>Reglas de linteo</Typography>
       <List sx={{ width: '100%', bgcolor: 'background.paper' }}>
         {
-          isLoading || isLoadingMutate ?  <Typography style={{height: 80}}>Loading...</Typography> :
+          isLoading || isLoadingMutate ?  <Typography style={{height: 80}}>Cargando…</Typography> :
           rules?.map((rule) => {
           return (
             <ListItem
@@ -88,7 +88,7 @@ const LintingRulesList = () => {
           )
         })}
       </List>
-      <Button disabled={isLoading} variant={"contained"} onClick={() => mutateAsync(rules ?? [])}>Save</Button>
+      <Button disabled={isLoading} variant={"contained"} onClick={() => mutateAsync(rules ?? [])}>Guardar</Button>
     </Card>
 
   );

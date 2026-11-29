@@ -50,36 +50,36 @@ export const ShareSnippetModal = (props: ShareSnippetModalProps) => {
       <ModalWrapper open={open} onClose={onClose} maxWidth={480}>
         <Box display={"flex"} flexDirection={"column"} gap={0.5}>
           <Typography id="modal-modal-title" variant={"h6"} fontWeight={600} sx={{overflowWrap: 'anywhere'}}>
-            Share{" "}
+            Compartir{" "}
             <Box component={"span"} sx={{fontFamily: fonts.mono, fontWeight: 500}}>"{snippetName}"</Box>
           </Typography>
           <Typography id="modal-modal-description" color={"text.secondary"}>
-            They get read-only access: they can't change or delete it.
+            Va a poder verlo, pero no cambiarlo ni borrarlo.
           </Typography>
         </Box>
 
         <Autocomplete
-            renderInput={(params) => <TextField {...params} label="Search people by name" autoFocus/>}
+            renderInput={(params) => <TextField {...params} label="Buscar personas por nombre" autoFocus/>}
             options={users}
             filterOptions={(options) => options}
             isOptionEqualToValue={(option, value) => option.id === value.id}
             getOptionLabel={(option) => option.name}
             loading={isLoading}
-            loadingText={"Searching…"}
-            noOptionsText={debouncedName ? `No one named "${debouncedName}"` : "Type a name to search"}
+            loadingText={"Buscando…"}
+            noOptionsText={debouncedName ? `No hay nadie llamado "${debouncedName}"` : "Escribí un nombre para buscar"}
             value={selectedUser}
             onInputChange={(_, newValue) => setName(newValue)}
             onChange={(_, newValue) => setSelectedUser(newValue)}
         />
 
         <Box display={"flex"} justifyContent={"flex-end"} gap={1.5} mt={1}>
-          <Button onClick={onClose} variant={"outlined"} disabled={loading}>Cancel</Button>
+          <Button onClick={onClose} variant={"outlined"} disabled={loading}>Cancelar</Button>
           <Button
               disabled={!selectedUser || loading}
               onClick={() => selectedUser && onShare(selectedUser)}
               variant={"contained"}
           >
-            {loading ? "Sharing…" : "Share"}
+            {loading ? "Compartiendo…" : "Compartir"}
           </Button>
         </Box>
       </ModalWrapper>

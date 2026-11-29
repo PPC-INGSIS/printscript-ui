@@ -31,7 +31,7 @@ const pages: PageType[] = [{
     path: '/',
     icon: <Code/>
 }, {
-    title: 'Rules',
+    title: 'Reglas',
     path: '/rules',
     icon: <Rule/>
 }];
@@ -92,8 +92,8 @@ const UserMenu = () => {
 
     return (
         <>
-            <Tooltip title="Account">
-                <IconButton onClick={handleOpen} size="small" aria-label="Account menu" aria-haspopup="menu"
+            <Tooltip title="Cuenta">
+                <IconButton onClick={handleOpen} size="small" aria-label="Menú de la cuenta" aria-haspopup="menu"
                             aria-expanded={anchor ? 'true' : undefined}>
                     <Avatar src={user?.picture} alt={name}
                             sx={{width: 34, height: 34, bgcolor: syntax.keyword, color: tokens.ink, fontSize: 14, fontWeight: 600}}>
@@ -114,7 +114,7 @@ const UserMenu = () => {
                 <Divider/>
                 <MenuItem onClick={handleSignOut}>
                     <ListItemIcon><Logout fontSize="small"/></ListItemIcon>
-                    Sign out
+                    Cerrar sesión
                 </MenuItem>
             </Menu>
         </>
@@ -128,7 +128,7 @@ export const Navbar = () => {
         <AppBar position="sticky" elevation={0}>
             <Container maxWidth="lg">
                 <Toolbar disableGutters sx={{gap: {xs: 1.5, sm: 4}}}>
-                    <Box component="a" href="/" aria-label="Snippets, home"
+                    <Box component="a" href="/" aria-label="Snippets, inicio"
                          onClick={(event: MouseEvent) => {
                              event.preventDefault();
                              navigate('/');

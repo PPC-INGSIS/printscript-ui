@@ -289,7 +289,7 @@ const toError = (error: unknown): Error => {
         return new Error(body.detail)
     }
     if (error.response?.status === 401) {
-        return new Error("Your session expired. Log in again.")
+        return new Error("La sesión venció. Volvé a iniciar sesión.")
     }
-    return new Error("The request failed. Try again.")
+    return new Error("No se pudo completar el pedido. Probá de nuevo.")
 }

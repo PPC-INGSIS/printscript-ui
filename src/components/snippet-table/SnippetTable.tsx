@@ -44,14 +44,14 @@ export const SnippetTable = (props: SnippetTableProps) => {
   const handleLoadSnippet = async (target: EventTarget & HTMLInputElement) => {
     const files = target.files
     if (!files || !files.length) {
-      createSnackbar('error',"Please select at leat one file")
+      createSnackbar('error',"Elegí al menos un archivo")
       return
     }
     const file = files[0]
     const splitName = file.name.split(".")
     const fileType = getFileLanguage(fileTypes ?? [], splitName.at(-1))
     if (!fileType) {
-      createSnackbar('error', `File type ${splitName.at(-1)} not supported`)
+      createSnackbar('error', `El tipo de archivo ${splitName.at(-1)} no está soportado`)
       return
     }
     file.text().then((text) => {
@@ -95,14 +95,14 @@ export const SnippetTable = (props: SnippetTableProps) => {
             <Search fontSize="small" sx={{ml: 1.5, color: 'text.secondary'}}/>
             <InputBase
                 sx={{ml: 1, flex: 1, py: 0.75}}
-                placeholder="Search snippets by name"
-                inputProps={{'aria-label': 'Search snippets by name'}}
+                placeholder="Buscar snippets por nombre"
+                inputProps={{'aria-label': 'Buscar snippets por nombre'}}
                 onChange={e => handleSearchSnippet(e.target.value)}
             />
           </Box>
           <Button ref={popoverRef} variant="contained" startIcon={<Add/>}
                   onClick={() => setPopoverMenuOpened(true)}>
-            Add snippet
+            Agregar snippet
           </Button>
         </Box>
         {/* En pantallas chicas la tabla se desplaza de costado en vez de romper el diseño */}
@@ -110,10 +110,10 @@ export const SnippetTable = (props: SnippetTableProps) => {
           <Table size="medium" sx={{borderSpacing: "0 8px", borderCollapse: "separate", minWidth: 640}}>
             <TableHead>
               <TableRow>
-                <HeaderCell>Name</HeaderCell>
-                <HeaderCell>Language</HeaderCell>
-                <HeaderCell>Author</HeaderCell>
-                <HeaderCell>Conformance</HeaderCell>
+                <HeaderCell>Nombre</HeaderCell>
+                <HeaderCell>Lenguaje</HeaderCell>
+                <HeaderCell>Autor</HeaderCell>
+                <HeaderCell>Validez</HeaderCell>
               </TableRow>
             </TableHead>
             <TableBody>{
@@ -143,8 +143,8 @@ export const SnippetTable = (props: SnippetTableProps) => {
         <AddSnippetModal defaultSnippet={snippet} open={addModalOpened}
                          onClose={() => setAddModalOpened(false)}/>
         <Menu anchorEl={popoverRef.current} open={popoverMenuOpened} onClick={handleClickMenu}>
-          <MenuItem onClick={() => setAddModalOpened(true)}>Create snippet</MenuItem>
-          <MenuItem onClick={() => inputRef?.current?.click()}>Load snippet from file</MenuItem>
+          <MenuItem onClick={() => setAddModalOpened(true)}>Crear snippet</MenuItem>
+          <MenuItem onClick={() => inputRef?.current?.click()}>Cargar desde un archivo</MenuItem>
         </Menu>
         <input hidden type={"file"} ref={inputRef} multiple={false} data-testid={"upload-file-input"}
                onChange={e => handleLoadSnippet(e?.target)}/>
