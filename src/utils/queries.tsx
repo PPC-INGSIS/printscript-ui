@@ -69,10 +69,19 @@ export const useShareSnippet = () => {
 
 
 // La clave lleva el snippet: sin él, los tests de un snippet quedarían en caché para el siguiente
+// Cada cuánto se pregunta de nuevo mientras los tests corren. Un test tarda lo que tarda PrintScript en correrlo
+const PENDING_REFETCH_MS = 2000
+
 export const useGetTestCases = (snippetId: string) => {
   const snippetOperations = useSnippetsOperations()
 
-  return useQuery<TestCase[] | undefined, Error>(['testCases', snippetId], () => snippetOperations.getTestCases(snippetId));
+  return useQuery<TestCase[] | undefined, Error>(
+      ['testCases', snippetId],
+      () => snippetOperations.getTestCases(snippetId),
+      // Mientras los tests se están corriendo en segundo plano, se vuelve a preguntar: si no, el
+      // modal se quedaba mostrando "corriendo" hasta cerrarlo y abrirlo de nuevo
+      {refetchInterval: (testCases) => testCases?.some(t => t.pending) ? PENDING_REFETCH_MS : false},
+  );
 };
 
 
