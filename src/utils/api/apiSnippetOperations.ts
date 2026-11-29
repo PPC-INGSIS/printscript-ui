@@ -164,11 +164,11 @@ export class ApiSnippetOperations implements SnippetOperations {
     }
 
     getFormatRules(): Promise<Rule[]> {
-        return this.fallback.getFormatRules()
+        return this.getRules("format")
     }
 
     getLintingRules(): Promise<Rule[]> {
-        return this.fallback.getLintingRules()
+        return this.getRules("lint")
     }
 
     // GET /snippets/{id}/tests devuelve los campos con los mismos nombres que TestCase
@@ -234,14 +234,40 @@ export class ApiSnippetOperations implements SnippetOperations {
         }
     }
 
+    // Cambiar las reglas de linteo relintea todos tus snippets, y las de formateo los formatea: los
+    // dos en segundo plano, así que la respuesta llega antes de que terminen
     modifyFormatRule(newRules: Rule[]): Promise<Rule[]> {
-        return this.fallback.modifyFormatRule(newRules)
+        return this.putRules("format", newRules)
     }
 
     modifyLintingRule(newRules: Rule[]): Promise<Rule[]> {
-        return this.fallback.modifyLintingRule(newRules)
+        return this.putRules("lint", newRules)
+    }
+
+    // GET /rules/{kind} devuelve los campos de Rule (más `since`, que la UI no usa)
+    private async getRules(kind: RuleKind): Promise<Rule[]> {
+        try {
+            const {data} = await this.http.get<Rule[]>(`/rules/${kind}`)
+            return data
+        } catch (error) {
+            throw toError(error)
+        }
+    }
+
+    // Reemplazo total: la UI manda siempre la lista entera, y una regla que no viene vuelve a su default.
+    // Solo lo que la API guarda: id, si está activa y su valor
+    private async putRules(kind: RuleKind, rules: Rule[]): Promise<Rule[]> {
+        const body = rules.map(({id, isActive, value}) => ({id, isActive, value: value ?? null}))
+        try {
+            const {data} = await this.http.put<Rule[]>(`/rules/${kind}`, body)
+            return data
+        } catch (error) {
+            throw toError(error)
+        }
     }
 }
+
+type RuleKind = "format" | "lint"
 
 // Con posición: "Line 1, column 15: ...". Sin posición, solo el mensaje
 const formatCodeError = (e: CodeError): string =>
