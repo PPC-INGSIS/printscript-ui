@@ -51,6 +51,14 @@ export type SnippetListFilters = {
   sortDirection?: 'asc' | 'desc';
 }
 
+// Una regla de linteo que el snippet no cumple. Sin posición cuando no hay una línea que señalar
+export type LintViolation = {
+  rule: string;
+  message: string;
+  line: number | null;
+  column: number | null;
+}
+
 export type PaginatedSnippets = Pagination & {
   snippets: Snippet[]
 }

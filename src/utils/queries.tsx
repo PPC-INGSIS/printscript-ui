@@ -1,5 +1,5 @@
 import {useMutation, UseMutationResult, useQuery} from 'react-query';
-import {CreateSnippet, PaginatedSnippets, Snippet, SnippetListFilters, UpdateSnippet} from './snippet.ts';
+import {CreateSnippet, LintViolation, PaginatedSnippets, Snippet, SnippetListFilters, UpdateSnippet} from './snippet.ts';
 import {SnippetOperations} from "./snippetOperations.ts";
 import {PaginatedUsers} from "./users.ts";
 import {ApiSnippetOperations} from "./api/apiSnippetOperations.ts";
@@ -85,7 +85,18 @@ export const useGetTestCases = (snippetId: string) => {
 };
 
 
-export const usePostTestCase = (snippetId: string) => {
+export const useGetLintViolations = (snippetId: string, enabled: boolean) => {
+  const snippetOperations = useSnippetsOperations()
+
+  return useQuery<LintViolation[], Error>(
+      ['lint', snippetId],
+      () => snippetOperations.getLintViolations(snippetId),
+      {enabled},
+  );
+};
+
+
+export const usePostTestCase =(snippetId: string) => {
   const snippetOperations = useSnippetsOperations()
 
   return useMutation<TestCase, Error, Partial<TestCase>>(

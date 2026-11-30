@@ -1,4 +1,4 @@
-import {CreateSnippet, PaginatedSnippets, Snippet, SnippetListFilters, UpdateSnippet} from './snippet'
+import {CreateSnippet, LintViolation, PaginatedSnippets, Snippet, SnippetListFilters, UpdateSnippet} from './snippet'
 import {PaginatedUsers} from "./users.ts";
 import {TestCase} from "../types/TestCase.ts";
 import {TestCaseResult} from "./queries.tsx";
@@ -23,6 +23,8 @@ export interface SnippetOperations {
   getLintingRules(): Promise<Rule[]>
 
   getTestCases(snippetId: string): Promise<TestCase[]>
+
+  getLintViolations(snippetId: string): Promise<LintViolation[]>
 
   // El id hace falta: la API formatea con la versión del snippet y las reglas de su dueño
   formatSnippet(snippetId: string, content: string): Promise<string>

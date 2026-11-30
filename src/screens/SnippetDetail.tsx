@@ -9,7 +9,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import {
   useUpdateSnippetById
 } from "../utils/queries.tsx";
-import {useFormatSnippet, useGetSnippetById, useShareSnippet} from "../utils/queries.tsx";
+import {useFormatSnippet, useGetLintViolations, useGetSnippetById, useShareSnippet} from "../utils/queries.tsx";
 import {Bòx} from "../components/snippet-table/SnippetBox.tsx";
 import {BugReport, DeleteOutline, FormatAlignLeft, Share} from "@mui/icons-material";
 import {ShareSnippetModal} from "../components/snippet-detail/ShareSnippetModal.tsx";
@@ -23,6 +23,7 @@ import {useSnackbarContext} from "../contexts/snackbarContext.tsx";
 import {CodeWindow, darkContained, darkOutlined} from "../components/snippet-detail/CodeWindow.tsx";
 import {compliance} from "../utils/compliance.ts";
 import {DownloadMenu} from "../components/snippet-detail/DownloadMenu.tsx";
+import {LintViolations} from "../components/snippet-detail/LintViolations.tsx";
 import {fonts, syntax} from "../theme.ts";
 
 type SnippetDetailProps = {
@@ -84,7 +85,14 @@ export const SnippetDetail = (props: SnippetDetailProps) => {
   const {data: snippet, isLoading} = useGetSnippetById(id);
   const {mutate: shareSnippet, isLoading: loadingShare} = useShareSnippet()
   const {mutate: formatSnippet, isLoading: isFormatLoading, data: formatSnippetData} = useFormatSnippet()
-  const {mutate: updateSnippet, isLoading: isUpdateSnippetLoading} = useUpdateSnippetById({onSuccess: () => queryClient.invalidateQueries(['snippet', id])})
+  const notCompliant = snippet?.compliance === 'not-compliant'
+  const {data: lintViolations, error: lintError} = useGetLintViolations(id, notCompliant)
+  const {mutate: updateSnippet, isLoading: isUpdateSnippetLoading} = useUpdateSnippetById({
+    onSuccess: () => {
+      queryClient.invalidateQueries(['snippet', id])
+      queryClient.invalidateQueries(['lint', id])
+    },
+  })
   const {createSnackbar} = useSnackbarContext()
   // Mientras no cargó, nada de acciones del dueño: es mejor que aparezcan un instante tarde que ofrecer algo que da 404
   const owned = snippet?.owned ?? false
@@ -181,6 +189,7 @@ export const SnippetDetail = (props: SnippetDetailProps) => {
           )}
 
           <Box display="flex" flexDirection="column" gap={1}>
+            {notCompliant && <LintViolations violations={lintViolations} error={lintError}/>}
             <CodeWindow
                 title={<>
                   <Box component="span" sx={{overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}>
