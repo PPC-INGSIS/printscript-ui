@@ -1,7 +1,7 @@
 import axios, {AxiosInstance} from "axios";
 import autoBind from "auto-bind";
 import {SnippetOperations} from "../snippetOperations.ts";
-import {ComplianceEnum, CreateSnippet, PaginatedSnippets, Snippet, SnippetListFilters, UpdateSnippet} from "../snippet.ts";
+import {ComplianceEnum, CreateSnippet, LintViolation, PaginatedSnippets, Snippet, SnippetListFilters, UpdateSnippet} from "../snippet.ts";
 import {PaginatedUsers} from "../users.ts";
 import {paginationParams} from "../pagination.ts";
 import {TestCase} from "../../types/TestCase.ts";
@@ -175,6 +175,15 @@ export class ApiSnippetOperations implements SnippetOperations {
         try {
             const {data} = await this.http.get<TestCase[]>(testsPath(snippetId))
             return data
+        } catch (error) {
+            throw toError(error)
+        }
+    }
+
+    async getLintViolations(snippetId: string): Promise<LintViolation[]> {
+        try {
+            const {data} = await this.http.get<{ violations: LintViolation[] }>(`/snippets/${encodeURIComponent(snippetId)}/lint`)
+            return data.violations
         } catch (error) {
             throw toError(error)
         }
