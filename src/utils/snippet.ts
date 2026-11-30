@@ -40,6 +40,17 @@ type SnippetStatus = {
   // Si el que mira es el dueño. Lo calcula Snippets; sin esto la UI ofrecería borrar o compartir lo compartido
   owned: boolean;
 }
+
+// Filtros y orden de GET /snippets. Los que no tienen valor no se mandan
+export type SnippetListFilters = {
+  snippetName?: string;
+  language?: string;
+  compliance?: ComplianceEnum;
+  relation?: 'owned' | 'shared' | 'all';
+  sortBy?: 'name' | 'language' | 'compliance';
+  sortDirection?: 'asc' | 'desc';
+}
+
 export type PaginatedSnippets = Pagination & {
   snippets: Snippet[]
 }

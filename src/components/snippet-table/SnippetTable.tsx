@@ -11,26 +11,39 @@ import {
   TableCell,
   TableHead,
   TablePagination,
-  TableRow
+  TableRow,
+  TableSortLabel,
+  TextField
 } from "@mui/material";
 import {AddSnippetModal} from "./AddSnippetModal.tsx";
 import {useRef, useState} from "react";
 import {Add, Search} from "@mui/icons-material";
 import {LoadingSnippetRow, SnippetRow} from "./SnippetRow.tsx";
-import {CreateSnippetWithLang, getFileLanguage, Snippet} from "../../utils/snippet.ts";
+import {
+  ComplianceEnum,
+  CreateSnippetWithLang,
+  getFileLanguage,
+  Snippet,
+  SnippetListFilters
+} from "../../utils/snippet.ts";
 import {usePaginationContext} from "../../contexts/paginationContext.tsx";
 import {useSnackbarContext} from "../../contexts/snackbarContext.tsx";
 import {useGetFileTypes} from "../../utils/queries.tsx";
+import {compliance} from "../../utils/compliance.ts";
+
+type SortColumn = NonNullable<SnippetListFilters['sortBy']>
 
 type SnippetTableProps = {
   handleClickSnippet: (id: string) => void;
   snippets?: Snippet[];
   loading: boolean;
   handleSearchSnippet: (snippetName: string) => void;
+  filters: SnippetListFilters;
+  handleChangeFilters: (changes: SnippetListFilters) => void;
 }
 
 export const SnippetTable = (props: SnippetTableProps) => {
-  const {snippets, handleClickSnippet, loading,handleSearchSnippet} = props;
+  const {snippets, handleClickSnippet, loading,handleSearchSnippet, filters, handleChangeFilters} = props;
   const [addModalOpened, setAddModalOpened] = useState(false);
   const [popoverMenuOpened, setPopoverMenuOpened] = useState(false)
   const [snippet, setSnippet] = useState<CreateSnippetWithLang | undefined>()
@@ -76,29 +89,71 @@ export const SnippetTable = (props: SnippetTableProps) => {
     setPopoverMenuOpened(false)
   }
 
+  // Otro clic en la columna que ya ordena invierte el sentido
+  const handleSort = (column: SortColumn) => handleChangeFilters({
+    sortBy: column,
+    sortDirection: filters.sortBy === column && filters.sortDirection === 'asc' ? 'desc' : 'asc',
+  })
+
+  const sortableHeader = (label: string, column: SortColumn) => (
+      <HeaderCell sortDirection={filters.sortBy === column ? filters.sortDirection : false}>
+        <TableSortLabel active={filters.sortBy === column}
+                        direction={filters.sortBy === column ? filters.sortDirection : 'asc'}
+                        onClick={() => handleSort(column)}>
+          {label}
+        </TableSortLabel>
+      </HeaderCell>
+  )
+
   return (
       <>
         <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 2, justifyContent: 'space-between', alignItems: 'center'}}>
-          <Box sx={{
-            display: 'flex',
-            alignItems: 'center',
-            width: {xs: '100%', sm: 360},
-            bgcolor: 'background.paper',
-            border: 1,
-            borderColor: 'divider',
-            borderRadius: 1,
-            '&:focus-within': {
-              borderColor: 'primary.main',
-              boxShadow: (theme) => `0 0 0 3px ${alpha(theme.palette.primary.main, 0.15)}`,
-            },
-          }}>
-            <Search fontSize="small" sx={{ml: 1.5, color: 'text.secondary'}}/>
-            <InputBase
-                sx={{ml: 1, flex: 1, py: 0.75}}
-                placeholder="Buscar snippets por nombre"
-                inputProps={{'aria-label': 'Buscar snippets por nombre'}}
-                onChange={e => handleSearchSnippet(e.target.value)}
-            />
+          <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'center'}}>
+            <Box sx={{
+              display: 'flex',
+              alignItems: 'center',
+              width: {xs: '100%', sm: 360},
+              bgcolor: 'background.paper',
+              border: 1,
+              borderColor: 'divider',
+              borderRadius: 1,
+              '&:focus-within': {
+                borderColor: 'primary.main',
+                boxShadow: (theme) => `0 0 0 3px ${alpha(theme.palette.primary.main, 0.15)}`,
+              },
+            }}>
+              <Search fontSize="small" sx={{ml: 1.5, color: 'text.secondary'}}/>
+              <InputBase
+                  sx={{ml: 1, flex: 1, py: 0.75}}
+                  placeholder="Buscar snippets por nombre"
+                  inputProps={{'aria-label': 'Buscar snippets por nombre'}}
+                  onChange={e => handleSearchSnippet(e.target.value)}
+              />
+            </Box>
+            {/* "Todos" es el valor vacío: displayEmpty y shrink hacen que se vea en vez de quedar el campo en blanco */}
+            <TextField select size="small" label="Lenguaje" value={filters.language ?? ''} sx={{minWidth: 140}}
+                       SelectProps={{displayEmpty: true}} InputLabelProps={{shrink: true}}
+                       onChange={e => handleChangeFilters({language: e.target.value || undefined})}>
+              <MenuItem value="">Todos</MenuItem>
+              {fileTypes?.map(fileType => (
+                  <MenuItem key={fileType.language} value={fileType.language}>{fileType.language}</MenuItem>
+              ))}
+            </TextField>
+            <TextField select size="small" label="Validez" value={filters.compliance ?? ''} sx={{minWidth: 140}}
+                       SelectProps={{displayEmpty: true}} InputLabelProps={{shrink: true}}
+                       onChange={e => handleChangeFilters({compliance: (e.target.value || undefined) as ComplianceEnum | undefined})}>
+              <MenuItem value="">Todas</MenuItem>
+              {Object.entries(compliance).map(([value, {label}]) => (
+                  <MenuItem key={value} value={value}>{label}</MenuItem>
+              ))}
+            </TextField>
+            <TextField select size="small" label="Relación" value={filters.relation ?? ''} sx={{minWidth: 140}}
+                       SelectProps={{displayEmpty: true}} InputLabelProps={{shrink: true}}
+                       onChange={e => handleChangeFilters({relation: (e.target.value || undefined) as SnippetListFilters['relation']})}>
+              <MenuItem value="">Todos</MenuItem>
+              <MenuItem value="owned">Míos</MenuItem>
+              <MenuItem value="shared">Compartidos conmigo</MenuItem>
+            </TextField>
           </Box>
           <Button ref={popoverRef} variant="contained" startIcon={<Add/>}
                   onClick={() => setPopoverMenuOpened(true)}>
@@ -110,10 +165,10 @@ export const SnippetTable = (props: SnippetTableProps) => {
           <Table size="medium" sx={{borderSpacing: "0 8px", borderCollapse: "separate", minWidth: 640}}>
             <TableHead>
               <TableRow>
-                <HeaderCell>Nombre</HeaderCell>
-                <HeaderCell>Lenguaje</HeaderCell>
+                {sortableHeader('Nombre', 'name')}
+                {sortableHeader('Lenguaje', 'language')}
                 <HeaderCell>Autor</HeaderCell>
-                <HeaderCell>Validez</HeaderCell>
+                {sortableHeader('Validez', 'compliance')}
               </TableRow>
             </TableHead>
             <TableBody>{
