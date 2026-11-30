@@ -1,4 +1,4 @@
-import {useEffect, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import Editor from "react-simple-code-editor";
 import {highlight, languages} from "prismjs";
 import "prismjs/components/prism-clike";
@@ -79,6 +79,7 @@ export const SnippetDetail = (props: SnippetDetailProps) => {
   const [shareModalOppened, setShareModalOppened] = useState(false)
   const [deleteConfirmationModalOpen, setDeleteConfirmationModalOpen] = useState(false)
   const [testModalOpened, setTestModalOpened] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const {data: snippet, isLoading} = useGetSnippetById(id);
   const {mutate: shareSnippet, isLoading: loadingShare} = useShareSnippet()
@@ -97,6 +98,19 @@ export const SnippetDetail = (props: SnippetDetailProps) => {
       {id, updateSnippet: {name, description, language, version, content: code}},
       {onError: (error) => createSnackbar('error', error.message)},
     )
+  }
+
+  // El archivo solo reemplaza el código del editor: se guarda con "Guardar", como cualquier otro cambio
+  const handleLoadFile = (target: EventTarget & HTMLInputElement) => {
+    const file = target.files?.[0]
+    if (!file || !snippet) return
+    if (file.name.split(".").at(-1) !== snippet.extension) {
+      createSnackbar('error', `El archivo tiene que ser .${snippet.extension}`)
+    } else {
+      file.text().then(setCode)
+    }
+    // Sin esto, elegir el mismo archivo otra vez no dispara onChange
+    target.value = ""
   }
 
   useEffect(() => {
@@ -123,6 +137,10 @@ export const SnippetDetail = (props: SnippetDetailProps) => {
 
   // Formatear y Guardar actúan sobre el código del editor: van en su pestaña, y solo para el dueño
   const editorActions = owned && (<>
+    <Button variant="outlined" size="small" sx={darkOutlined} onClick={() => fileInputRef.current?.click()}>
+      Cargar archivo
+    </Button>
+    <input hidden type={"file"} ref={fileInputRef} multiple={false} onChange={e => handleLoadFile(e.target)}/>
     <Button variant="outlined" size="small" startIcon={<FormatAlignLeft/>} sx={darkOutlined}
             disabled={isFormatLoading}
             onClick={() => formatSnippet(
