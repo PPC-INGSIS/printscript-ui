@@ -1,7 +1,7 @@
 import axios, {AxiosInstance} from "axios";
 import autoBind from "auto-bind";
 import {SnippetOperations} from "../snippetOperations.ts";
-import {ComplianceEnum, CreateSnippet, PaginatedSnippets, Snippet, UpdateSnippet} from "../snippet.ts";
+import {ComplianceEnum, CreateSnippet, PaginatedSnippets, Snippet, SnippetListFilters, UpdateSnippet} from "../snippet.ts";
 import {PaginatedUsers} from "../users.ts";
 import {paginationParams} from "../pagination.ts";
 import {TestCase} from "../../types/TestCase.ts";
@@ -82,10 +82,12 @@ export class ApiSnippetOperations implements SnippetOperations {
         }
     }
 
-    async listSnippetDescriptors(page: number, pageSize: number, snippetName?: string): Promise<PaginatedSnippets> {
-        const name = snippetName ? `&snippetName=${encodeURIComponent(snippetName)}` : ""
+    async listSnippetDescriptors(page: number, pageSize: number, filters: SnippetListFilters = {}): Promise<PaginatedSnippets> {
+        const query = Object.entries(filters)
+            .map(([key, value]) => value ? `&${key}=${encodeURIComponent(value)}` : "")
+            .join("")
         try {
-            const {data} = await this.http.get<PaginatedSnippetsResponse>(`/snippets?${paginationParams(page, pageSize)}${name}`)
+            const {data} = await this.http.get<PaginatedSnippetsResponse>(`/snippets?${paginationParams(page, pageSize)}${query}`)
             const snippets = await Promise.all(data.snippets.map(snippet => this.toSnippet(snippet, "")))
             return {page: data.page, page_size: data.page_size, count: data.count, snippets}
         } catch (error) {
