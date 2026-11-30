@@ -49,11 +49,38 @@ npm run build
 
 ## Cypress
 
-To start cypress, make sure that the UI is running and enter: 
+Los tests end-to-end (`cypress/e2e`) usan la app como una persona: un navegador de verdad, con login de Auth0, contra la UI y la API desplegadas. Corren **contra dev**, no contra prod: crean y borran snippets, y sirven para frenar un error antes del release.
+
+### Antes de correrlos
+
+1. Dos usuarios de prueba en Auth0 (`e2e-ana@snippet-searcher.test` y `e2e-beto@snippet-searcher.test`), que hayan entrado una vez a la app para tener el rol. El de compartir necesita los dos.
+2. En el `.env` (no se sube):
+
+```
+E2E_BASE_URL=https://ppc-snippets-dev.duckdns.org
+E2E_AUTH0_DOMAIN=dev-m32ysp7h6y2qyjn0.us.auth0.com
+E2E_USERNAME=e2e-ana@snippet-searcher.test
+E2E_PASSWORD=<contraseña>
+E2E_OTHER_USERNAME=e2e-beto@snippet-searcher.test
+E2E_OTHER_PASSWORD=<contraseña>
+```
+
+Para correrlos contra la UI local, `E2E_BASE_URL=http://localhost:5173` con `npm run dev` levantado.
+
+### Correrlos
 
 ```bash
-npm run cypress
+npm run cypress   # con la ventana de Cypress, para verlos paso a paso
+npm run e2e       # en la terminal, todos de una
 ```
+
+`npm run e2e` corre en el Chrome instalado, que es con el que se probaron. Con Cypress 13 y Node 26, el navegador que trae Cypress (Electron) se cerraba al abrir; desde la 16 eso no pasa, pero Chrome es lo más parecido a lo que usa una persona.
+
+### Cómo están escritos
+
+- **Cada test crea sus datos y los borra.** Los nombres empiezan con `e2e-` y llevan la hora: si uno falla a mitad de camino, lo que dejó se reconoce, y es del usuario de prueba, así que nadie más lo ve.
+- **Los elementos se buscan por lo que ve el usuario** (`cy.contains('button', 'Guardar')`) o por `data-testid`, nunca por clases `.css-…` de MUI, que cambian con cualquier cambio de estilo.
+- **El login es por la pantalla de Auth0** (`cy.origin`) y se guarda con `cy.session`, para no repetirlo en cada test.
 
 ## Auth0
 

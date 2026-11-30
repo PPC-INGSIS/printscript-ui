@@ -1,24 +1,25 @@
-
-
+/**
+ * Entra con usuario y contraseña por la pantalla de login de Auth0, como una persona.
+ *
+ * Es por la pantalla y no pidiendo el token directo a Auth0 (password grant) porque eso pediría
+ * habilitar ese grant en la app de la UI solo para los tests, y abriría una forma de entrar que la
+ * app real no usa.
+ */
 export function loginViaAuth0Ui(username: string, password: string) {
-  // App landing page redirects to Auth0.
+  // La app manda a Auth0 a quien no entró
   cy.visit('/')
 
-  // Login on Auth0.
+  // Auth0 es otro dominio: lo que se hace ahí va dentro de cy.origin
   cy.origin(
-      Cypress.env('auth0_domain'),
-      { args: { username, password } },
-      ({ username, password }) => {
+      `https://${Cypress.expose('E2E_AUTH0_DOMAIN')}`,
+      {args: {username, password}},
+      ({username, password}) => {
         cy.get('input#username').type(username)
-        cy.get('input#password').type(password, { log: false })
-        cy.contains('button[value=default]', 'Continue').click()
+        cy.get('input#password').type(password, {log: false})
+        cy.get('button[type=submit][name=action]').click()
       }
   )
 
-  // Ensure Auth0 has redirected us back to the RWA.
-  cy.url().should('equal', 'http://localhost:3000/')
+  // De vuelta en la app: que se vea la home es la prueba de que entró
+  cy.contains('button', 'Agregar snippet').should('be.visible')
 }
-
-
-
-
