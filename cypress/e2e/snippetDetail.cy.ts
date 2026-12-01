@@ -64,6 +64,36 @@ describe('Snippet detail tests', () => {
     cy.contains('button', 'Guardado').should('be.visible')
   })
 
+  it('Can update a snippet from a file', () => {
+    cy.intercept('PUT', '**/snippets/*').as('save')
+
+    // El input del detalle no tiene data-testid: se lo busca dentro del drawer, porque la home tiene
+    // otro input de archivo (el de crear). .MuiDrawer-paper es una clase fija de MUI, no una generada
+    cy.get('.MuiDrawer-paper input[type="file"]').selectFile('cypress/fixtures/example_ps.ps', {force: true})
+
+    // El archivo solo reemplaza el código del editor: no se guarda hasta tocar Guardar
+    cy.contains('println(a + b);').should('be.visible')
+    cy.contains('button', 'Guardar').click()
+
+    cy.wait('@save').then(({request, response}) => {
+      expect(response?.statusCode).to.eq(200)
+      expect(request.body.content).to.contain('println(a + b);')
+    })
+    cy.contains('button', 'Guardado').should('be.visible')
+  })
+
+  it('Rejects a file with another extension', () => {
+    // El archivo se arma en el momento: no hace falta un fixture solo para tener otra extensión
+    cy.get('.MuiDrawer-paper input[type="file"]').selectFile(
+        {contents: Cypress.Buffer.from('println(1);'), fileName: 'codigo.txt'},
+        {force: true},
+    )
+
+    cy.contains('El archivo tiene que ser .ps').should('be.visible')
+    // El editor quedó como estaba: nada para guardar
+    cy.contains('button', 'Guardado').should('be.visible')
+  })
+
   it('Can delete snippets', () => {
     cy.intercept('DELETE', '**/snippets/*').as('delete')
 
