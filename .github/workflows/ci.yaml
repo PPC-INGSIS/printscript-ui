@@ -14,4 +14,6 @@ jobs:
         with:
           node-version: '22.x'
       - run: npm ci
+      # Antes que el build: tsc no mira las reglas de ESLint, así que sin esto los errores de lint pasaban
+      - run: npm run lint
       - run: npm run build
