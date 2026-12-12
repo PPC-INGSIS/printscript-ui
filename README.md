@@ -1,51 +1,35 @@
 # Printscript UI
 
-This is a React project using Vite and Node.js 22. This README will guide you on how to set up and start the project locally.
+La interfaz web de **Snippet Searcher**: crear, editar, compartir, probar y ejecutar snippets de PrintScript, y elegir las reglas de formateo y de linteo.
 
-## Prerequisites
+Es un fork del template de la cátedra (React, Vite y Material UI), conectado a nuestra API. No guarda nada: todo lo que muestra lo pide a Snippets por `/api`, con el token del usuario.
 
-Before you begin, ensure you have met the following requirements:
+## Cómo llega a las VMs
 
-- You have installed Node.js 20 or later
-- You have installed npm
+La imagen se construye con el `Dockerfile` en dos etapas: Node compila la app y un nginx sirve los archivos estáticos. En la VM, el nginx de borde le pasa a este servicio todo lo que no es `/api/`.
 
-## Getting Started
+Al mergear en `dev`, el workflow `Publish` publica la imagen en ghcr.io con el SHA del commit y actualiza `UI_TAG` en el `versiones.env` de [infraestructura](https://github.com/PPC-INGSIS/infraestructura), que la despliega en dev. Prod recibe la misma imagen con el release de infraestructura.
 
-To get a local copy up and running, follow these steps:
+## Requisitos
 
-### 1. Fork this Repository in your github account
+- Node.js 22
+- npm
 
-### 2. Clone the Repository
+## Correrla localmente
 
-```bash
-git clone https://github.com/your-username/printscript-ui.git
-```
-
-###  3. Navigate to the Project Directory
-```bash
-cd printscript-ui
-```
-
-### 4. Install Dependencies
 ```bash
 npm install
-```
-
-### 5. Start the Development Server
-
-```bash
 npm run dev
 ```
 
-This will start the Vite development server. You can now open your browser and navigate to http://localhost:5173/ to see the application running.
+Queda en `http://localhost:5173`. Antes hay que crear el `.env` con los valores de Auth0 (ver [Auth0](#auth0)). Las llamadas a `/api` van al backend que diga `API_PROXY_TARGET` (ver [API](#api)).
 
-## Build production version
-
-To use this UI in production you should use an optimized and static version, this command will generate this version in `dist` directory:  
-
-```bash
-npm run build
-```
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Servidor de desarrollo, con recarga en caliente |
+| `npm run build` | Chequea los tipos (`tsc`) y arma la versión de producción en `dist/` |
+| `npm run lint` | ESLint, sin warnings permitidos. Lo corre el CI en cada PR |
+| `npm run cypress` / `npm run e2e` | Los tests end-to-end (ver [Cypress](#cypress)) |
 
 ## Cypress
 
@@ -79,7 +63,7 @@ npm run e2e       # en la terminal, todos de una
 ### Cómo están escritos
 
 - **Cada test crea sus datos y los borra.** Los nombres empiezan con `e2e-` y llevan la hora: si uno falla a mitad de camino, lo que dejó se reconoce, y es del usuario de prueba, así que nadie más lo ve.
-- **Los elementos se buscan por lo que ve el usuario** (`cy.contains('button', 'Guardar')`) o por `data-testid`, nunca por clases `.css-…` de MUI, que cambian con cualquier cambio de estilo.
+- **Los elementos se buscan por lo que ve el usuario** (`cy.contains('button', 'Guardar')`), por `data-testid` o por clases fijas de MUI (`.MuiDrawer-paper`), nunca por las clases generadas `.css-…`, que cambian con cualquier cambio de estilo.
 - **El login es por la pantalla de Auth0** (`cy.origin`) y se guarda con `cy.session`, para no repetirlo en cada test.
 
 ## Auth0
@@ -98,17 +82,13 @@ VITE_AUTH0_AUDIENCE=https://snippet-searcher-api
 
 Las llamadas a la API llevan ese token: ver [API](#api).
 
-Si al pedir el token queda en un loop de 401:
-* Cambiar el tipo de aplicación en Auth0 a "Regular Web Application"
-* En Application Settings > Credentials > "Authentication Method", elegir "None"
-
 ## API
 
 `src/utils/queries.tsx` usa `ApiSnippetOperations` (`src/utils/api/`), que le habla a Snippets por HTTP con el token de Auth0 (`Authorization: Bearer <token>`).
 
-- Por ahora solo `createSnippet` va a la API. Las demás operaciones siguen con `FakeSnippetOperations` hasta que exista su endpoint, y cada ticket conecta la suya en `ApiSnippetOperations`. Por eso un snippet creado todavía no aparece en la tabla: listar sigue siendo falso.
-- La UI le pide a `/api`, una ruta relativa. En la VM lo atiende nginx; con `npm run dev`, el proxy de Vite lo manda a `http://127.0.0.1:8080` y le saca el `/api`. Si Snippets corre en otro lado, poné `API_PROXY_TARGET` en el `.env`.
-- Para probar en local hacen falta Snippets en el `8080` y PrintScript en el `8082`, con su base y Redis.
+- Todas las operaciones van a la API. `FakeSnippetOperations` (`src/utils/mock/`) quedó del template y no se usa en la app.
+- La UI le pide a `/api`, una ruta relativa. En la VM lo atiende nginx; con `npm run dev`, el proxy de Vite lo manda a `API_PROXY_TARGET` y le saca el `/api`. Mismo origen para el navegador, así que no hay CORS.
+- Con `API_PROXY_TARGET=https://ppc-snippets-dev.duckdns.org/api` en el `.env`, la UI local usa el backend de dev: así se prueba un cambio de la UI sin levantar los servicios. Sin la variable, va a `http://127.0.0.1:8080`, un Snippets local (con PrintScript, Permisos, sus bases y Redis: ver el compose de infraestructura).
 - Si la API responde 400, el modal de crear muestra los errores de PrintScript (línea, columna y motivo) y queda abierto para corregir.
 
 ## New Relic
@@ -119,23 +99,3 @@ Si al pedir el token queda en un loop de 401:
 - Los valores son públicos y entran como build args (ver el `Dockerfile`): `VITE_NEW_RELIC_ACCOUNT_ID`, `VITE_NEW_RELIC_TRUST_KEY`, `VITE_NEW_RELIC_APPLICATION_ID` y `VITE_NEW_RELIC_BROWSER_KEY`. Salen del bloque *Copy/Paste JavaScript* de la app, en *Browser → snippet-searcher-ui → Application settings*.
 - La browser key empieza con `NRJS-` y solo sirve para mandar datos de navegador. La license key de los agentes del backend es secreta y nunca va en la UI: todo lo que entra en el build lo puede leer cualquiera que abra la página.
 - Si falta alguno de los cuatro valores, el agente no arranca. Con `npm run dev` y en el build del CI no se manda nada.
-
-## Start working
-
-1. Fork the Project
-2. Do your magic
-
-## Contributing
-
-1. Create your Feature Branch in this repo (git checkout -b feature/AmazingFeature)
-2. Commit your Changes (git commit -m 'Add some AmazingFeature')
-3. Push to the Branch (git push origin feature/AmazingFeature)
-4. Open a Pull Request
-
-## Tasks
-
-- [ ] Integrate Auth0 UI and private routes
-- [ ] Integrate your endpoints to the UI (Create custom "SnippetOperations")
-- [ ] Dockerize
-- [ ] CI/CD
-- [ ] Sockets*
