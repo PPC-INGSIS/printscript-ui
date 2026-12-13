@@ -11,8 +11,9 @@ import {
 } from "../utils/queries.tsx";
 import {useFormatSnippet, useGetLintViolations, useGetSnippetById, useShareSnippet} from "../utils/queries.tsx";
 import {Bòx} from "../components/snippet-table/SnippetBox.tsx";
-import {BugReport, DeleteOutline, FormatAlignLeft, Share} from "@mui/icons-material";
+import {BugReport, DeleteOutline, EditOutlined, FormatAlignLeft, Share} from "@mui/icons-material";
 import {ShareSnippetModal} from "../components/snippet-detail/ShareSnippetModal.tsx";
+import {EditSnippetModal} from "../components/snippet-detail/EditSnippetModal.tsx";
 import {TestSnippetModal} from "../components/snippet-test/TestSnippetModal.tsx";
 import {Snippet} from "../utils/snippet.ts";
 import {User} from "../utils/users.ts";
@@ -80,6 +81,7 @@ export const SnippetDetail = (props: SnippetDetailProps) => {
   const [shareModalOppened, setShareModalOppened] = useState(false)
   const [deleteConfirmationModalOpen, setDeleteConfirmationModalOpen] = useState(false)
   const [testModalOpened, setTestModalOpened] = useState(false);
+  const [editModalOpened, setEditModalOpened] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const {data: snippet, isLoading} = useGetSnippetById(id);
@@ -172,6 +174,11 @@ export const SnippetDetail = (props: SnippetDetailProps) => {
             <Typography variant="h5" component="h2" fontWeight={600} sx={{overflowWrap: 'anywhere'}}>
               {isLoading ? <Skeleton width={240}/> : snippet?.name ?? "Snippet"}
             </Typography>
+            {snippet?.description && (
+              <Typography variant="body2" color="text.secondary" sx={{overflowWrap: 'anywhere', whiteSpace: 'pre-line'}}>
+                {snippet.description}
+              </Typography>
+            )}
             {isLoading ? <Skeleton width={180}/> : snippet && <SnippetFacts snippet={snippet}/>}
           </Box>
           <Tooltip title="Cerrar">
@@ -228,6 +235,18 @@ export const SnippetDetail = (props: SnippetDetailProps) => {
             {snippet && (
               <Box display="flex" flexWrap="wrap" alignItems="center" gap={0.5}>
                 {owned && (
+                  // Al guardar los datos el editor vuelve al código guardado: con cambios pendientes, se perderían
+                  <Tooltip title={unsavedChanges ? "Guardá los cambios del código antes de editar los datos" : ""}>
+                    {/* El span deja mostrar el tooltip aunque el botón esté deshabilitado */}
+                    <span>
+                      <Button startIcon={<EditOutlined/>} color="inherit" aria-label="Editar datos"
+                              disabled={unsavedChanges} onClick={() => setEditModalOpened(true)}>
+                        Editar datos
+                      </Button>
+                    </span>
+                  </Tooltip>
+                )}
+                {owned && (
                   <Button startIcon={<Share/>} color="inherit" onClick={() => setShareModalOppened(true)}>
                     Compartir
                   </Button>
@@ -251,6 +270,7 @@ export const SnippetDetail = (props: SnippetDetailProps) => {
         <ShareSnippetModal loading={loadingShare || isLoading} open={shareModalOppened}
                            onClose={() => setShareModalOppened(false)}
                            onShare={handleShareSnippet} snippetName={snippet?.name ?? ""}/>
+        {editModalOpened && snippet && <EditSnippetModal snippet={snippet} onClose={() => setEditModalOpened(false)}/>}
         <TestSnippetModal snippetId={id} snippetName={snippet?.name ?? ""} open={testModalOpened} onClose={() => setTestModalOpened(false)}/>
         <DeleteConfirmationModal open={deleteConfirmationModalOpen} onClose={() => setDeleteConfirmationModalOpen(false)} id={snippet?.id ?? ""} name={snippet?.name ?? ""} setCloseDetails={handleCloseModal} />
       </Box>
