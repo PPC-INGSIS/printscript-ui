@@ -195,8 +195,15 @@ export const SnippetTable = (props: SnippetTableProps) => {
         <TablePagination component="div" count={count} page={page} rowsPerPage={pageSize}
                          onPageChange={(_, page) => handleGoToPage(page)}
                          onRowsPerPageChange={e => handleChangePageSize(Number(e.target.value))}/>
-        <AddSnippetModal defaultSnippet={snippet} open={addModalOpened}
-                         onClose={() => setAddModalOpened(false)}/>
+        {/* Solo se dibuja abierto: al cerrarlo se desmonta y su estado se descarta, así el próximo
+            snippet arranca vacío (o con el archivo nuevo) y no con lo que quedó del anterior */}
+        {addModalOpened && (
+          <AddSnippetModal defaultSnippet={snippet} open
+                           onClose={() => {
+                             setAddModalOpened(false)
+                             setSnippet(undefined)
+                           }}/>
+        )}
         <Menu anchorEl={popoverRef.current} open={popoverMenuOpened} onClick={handleClickMenu}>
           <MenuItem onClick={() => setAddModalOpened(true)}>Crear snippet</MenuItem>
           <MenuItem onClick={() => inputRef?.current?.click()}>Cargar desde un archivo</MenuItem>

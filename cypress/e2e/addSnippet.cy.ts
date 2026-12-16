@@ -64,4 +64,29 @@ describe('Add snippet tests', () => {
       expect(request.body.content).to.contain('println(a + b);')
     })
   })
+
+  it('Starts empty after creating a snippet', () => {
+    const name = uniqueName('vacio')
+    cy.intercept('POST', '**/snippets').as('postRequest')
+    cy.visit('/')
+
+    cy.contains('button', 'Agregar snippet').click()
+    cy.contains('li', 'Crear snippet').click()
+    cy.get('#name').type(name)
+    cy.get('#description').type('Creado por un test e2e')
+    chooseVersion('1.1')
+    typeCode('add-snippet-code-editor', ['println("hola");'])
+    cy.contains('button', 'Crear snippet').click()
+    cy.wait('@postRequest').then(({response}) => {
+      expect(response?.statusCode).to.eq(201)
+      created = name
+    })
+
+    // Sin recargar la página: el modal nuevo no tiene que traer lo del snippet que se acaba de crear
+    cy.contains('button', 'Agregar snippet').click()
+    cy.contains('li', 'Crear snippet').click()
+    cy.get('#name').should('have.value', '')
+    cy.get('#description').should('have.value', '')
+    cy.get('[data-testid="add-snippet-code-editor"] textarea').should('have.value', '')
+  })
 })
